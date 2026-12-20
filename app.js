@@ -55,7 +55,15 @@ const FALLBACK_HOSPITALS = [
 const FALLBACK_AMBULANCES = [
   { id: 'ALS-01', driver_name: 'R. Deshmukh', type: 'ALS', lat: 18.5245, lng: 73.8485, status: 'AVAILABLE' },
   { id: 'ALS-02', driver_name: 'S. Kulkarni', type: 'ALS', lat: 18.5310, lng: 73.8640, status: 'AVAILABLE' },
-  { id: 'BLS-03', driver_name: 'A. Patil', type: 'BLS', lat: 18.5140, lng: 73.8590, status: 'AVAILABLE' }
+  { id: 'BLS-03', driver_name: 'A. Patil', type: 'BLS', lat: 18.5140, lng: 73.8590, status: 'AVAILABLE' },
+  { id: 'ALS-04', driver_name: 'V. Joshi', type: 'ALS', lat: 18.5590, lng: 73.7868, status: 'AVAILABLE' },
+  { id: 'BLS-05', driver_name: 'M. Shinde', type: 'BLS', lat: 18.5074, lng: 73.8077, status: 'AVAILABLE' },
+  { id: 'ALS-06', driver_name: 'P. Jadhav', type: 'ALS', lat: 18.5089, lng: 73.9259, status: 'AVAILABLE' },
+  { id: 'BLS-07', driver_name: 'K. Pawar', type: 'BLS', lat: 18.4575, lng: 73.8508, status: 'AVAILABLE' },
+  { id: 'ALS-08', driver_name: 'N. Gokhale', type: 'ALS', lat: 18.5679, lng: 73.9143, status: 'AVAILABLE' },
+  { id: 'BLS-09', driver_name: 'T. Bhosale', type: 'BLS', lat: 18.5987, lng: 73.7604, status: 'AVAILABLE' },
+  { id: 'ALS-10', driver_name: 'D. More', type: 'ALS', lat: 18.5158, lng: 73.8415, status: 'AVAILABLE' },
+  { id: 'BLS-11', driver_name: 'S. Chavan', type: 'BLS', lat: 18.6298, lng: 73.7997, status: 'AVAILABLE' }
 ];
 
 const TRIAGE_TYPES = [
