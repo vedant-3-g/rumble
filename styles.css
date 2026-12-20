@@ -459,9 +459,10 @@ html, body, #root {
   border: none;
   border-radius: 15px;
   padding: 12px 13px;
+  min-height: 90px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: space-between;
 }
 
 .hosp-top {
@@ -471,9 +472,16 @@ html, body, #root {
   gap: 8px;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 16px;
+  line-height: 20px;
   font-weight: 700;
   letter-spacing: -0.33px;
   color: #F5F8FA;
+}
+
+.hosp-top > span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .er-pill {
@@ -482,9 +490,12 @@ html, body, #root {
   padding: 3px 6px;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px;
+  line-height: 12px;
+  letter-spacing: 0.15px;
   font-weight: 700;
   color: #A4ECF2;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .hosp-bottom {
@@ -497,6 +508,7 @@ html, body, #root {
 .hosp-eta {
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 23px;
+  line-height: 28px;
   font-weight: 800;
   letter-spacing: -0.88px;
   color: #F5F8FA;
@@ -504,11 +516,13 @@ html, body, #root {
 }
 
 .btn-route {
+  min-width: 82px;
+  height: 44px;
   background: #A4ECF2;
   color: #0A1419;
   border: none;
   border-radius: 10px;
-  padding: 8px 14px;
+  padding: 0 12px;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 14px;
   font-weight: 700;
@@ -516,11 +530,13 @@ html, body, #root {
 }
 
 .btn-call {
+  min-width: 52px;
+  height: 44px;
   background: #22333D;
   color: #F5F8FA;
   border: none;
   border-radius: 10px;
-  padding: 8px 12px;
+  padding: 0 10px;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 12px;
   font-weight: 700;
