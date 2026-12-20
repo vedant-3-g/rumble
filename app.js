@@ -127,6 +127,8 @@ function App() {
     hasValidSupabaseConfig ? null : 'Supabase env vars missing/invalid — running in local demo mode'
   );
   const [isSimulatingDrive, setIsSimulatingDrive] = useState(false);
+  const [isBroadcastingGps, setIsBroadcastingGps] = useState(false);
+  const [liveGpsIds, setLiveGpsIds] = useState([]);
   const [toastMsg, setToastMsg] = useState(null);
   const [goldenSec, setGoldenSec] = useState(0);
   const [triageNotes, setTriageNotes] = useState(['Conscious']);
@@ -485,7 +487,45 @@ function App() {
     setAmbulances((prev) => prev.map((a) => (a.id === ambId ? { ...a, status: nextStatus } : a)));
   };
 
-  const driverUnit = ambulances.find((a) => a.id === selectedDriverId) || ambulances[0];
+  useEffect(() => {
+    if (!isBroadcastingGps || !driverUnit?.id || !navigator.geolocation) return;
+
+    const unitId = driverUnit.id;
+    setLiveGpsIds((prev) => (prev.includes(unitId) ? prev : [...prev, unitId]));
+    showToast(`Broadcasting live GPS for ${unitId}`);
+
+    const watchId = navigator.geolocation.watchPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        if (supabase) {
+          await supabase
+            .from('ambulances')
+            .update({ lat, lng, status: 'AVAILABLE' })
+            .eq('id', unitId);
+        }
+        setAmbulances((prev) =>
+          prev.map((a) => (a.id === unitId ? { ...a, lat, lng, status: 'AVAILABLE' } : a))
+        );
+      },
+      () => {
+        showToast('Driver GPS unavailable — check location permission');
+        setIsBroadcastingGps(false);
+      },
+      { enableHighAccuracy: true, maximumAge: 5000 }
+    );
+
+    const handleUnload = () => {
+      navigator.geolocation.clearWatch(watchId);
+    };
+    window.addEventListener('beforeunload', handleUnload);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleUnload);
+      navigator.geolocation.clearWatch(watchId);
+      setLiveGpsIds((prev) => prev.filter((id) => id !== unitId));
+    };
+  }, [isBroadcastingGps, driverUnit?.id]);
   const ringRadius = 86;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset = ringCircumference * (1 - holdProgress / 100);
@@ -517,23 +557,28 @@ function App() {
           <//>
         `)}
 
-        ${ambulances.map((amb) => html`
+        ${ambulances.map((amb) => {
+          const isLive = liveGpsIds.includes(amb.id);
+          const pinColor = amb.status !== 'AVAILABLE' ? '#EF4444' : (isLive ? '#10B981' : '#F59E0B');
+          const ringClass = isLive ? 'live-gps-ring' : 'radar-ring';
+          return html`
           <${Marker}
             key=${amb.id}
             position=${[amb.lat, amb.lng]}
             icon=${createPinIcon(
-              amb.status === 'AVAILABLE' ? '#F59E0B' : '#EF4444',
-              amb.id,
-              amb.status !== 'AVAILABLE'
+              pinColor,
+              isLive ? `${amb.id} LIVE` : amb.id,
+              amb.status !== 'AVAILABLE' || isLive,
+              ringClass
             )}
           >
             <${Popup}>
-              <strong>${amb.id} (${amb.type})</strong><br />
+              <strong>${amb.id} (${amb.type})${isLive ? ' • LIVE GPS' : ''}</strong><br />
               Driver: ${amb.driver_name}<br />
               Status: ${amb.status}
             <//>
           <//>
-        `)}
+        `;})}
 
         ${!sosActive && html`
           <${Marker}
@@ -760,6 +805,14 @@ function App() {
                 ${driverUnit?.status}
               </span>
             </div>
+
+            <button
+              type="button"
+              className=${`action-btn ${isBroadcastingGps ? 'btn-active' : 'btn-secondary'}`}
+              onClick=${() => setIsBroadcastingGps((v) => !v)}
+            >
+              ${isBroadcastingGps ? 'Broadcasting Live GPS (Tap to Go Offline)' : 'Go Online / Broadcast Live GPS'}
+            </button>
 
             <div className="bento-grid">
               ${ambulances.map((amb) => html`
