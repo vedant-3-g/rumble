@@ -176,13 +176,15 @@ function App() {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
 
+    let watchId = null;
     if (navigator.geolocation) {
+      const onPos = (pos) => {
+        setPatientCoords([pos.coords.latitude, pos.coords.longitude]);
+        setLocationLabel('Your Location');
+        setIsSimulatedPin(false);
+      };
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setPatientCoords([pos.coords.latitude, pos.coords.longitude]);
-          setLocationLabel('Your Location');
-          setIsSimulatedPin(false);
-        },
+        onPos,
         () => {
           setPatientCoords([18.4529, 73.8652]);
           setLocationLabel('Patient Pin (Drag to Move)');
@@ -191,6 +193,10 @@ function App() {
         },
         { timeout: 3000 }
       );
+      watchId = navigator.geolocation.watchPosition(onPos, () => {}, {
+        enableHighAccuracy: true,
+        maximumAge: 10000
+      });
     }
 
     loadFromSupabase();
@@ -205,6 +211,9 @@ function App() {
       .subscribe();
 
     return () => {
+      if (watchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchId);
+      }
       supabase.removeChannel(channel);
     };
   }, []);
