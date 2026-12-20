@@ -53,7 +53,8 @@ html, body, #root {
 }
 
 .leaflet-tile-pane {
-  filter: brightness(1.15) contrast(1.08) hue-rotate(15deg) saturate(1.2);
+  filter: brightness(0.75) contrast(1.05) saturate(0.6) hue-rotate(15deg);
+  opacity: 0.75;
 }
 
 .map-vignette {
@@ -62,8 +63,8 @@ html, body, #root {
   z-index: 400;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, rgba(11, 18, 24, 0.75) 0%, transparent 18%),
-    linear-gradient(to top, rgba(11, 18, 24, 0.85) 0%, transparent 35%);
+    linear-gradient(to bottom, rgba(11, 18, 24, 0.8) 0%, transparent 15%),
+    linear-gradient(to top, #0B1218 0%, transparent 45%);
 }
 
 /* Selective Frosted Glass */
@@ -84,7 +85,7 @@ html, body, #root {
   min-height: 100vh;
   max-width: 480px;
   margin: 0 auto;
-  padding: 12px 12px 84px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(84px + env(safe-area-inset-bottom, 0px));
   pointer-events: none;
 }
 
@@ -179,6 +180,9 @@ html, body, #root {
   font-size: 11px;
   font-weight: 600;
   color: var(--text-muted);
+  background: rgba(18, 28, 36, 0.90);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .legend-item {
@@ -215,7 +219,8 @@ html, body, #root {
   user-select: none;
   touch-action: none;
   box-shadow:
-    0 0 0 10px rgba(239, 68, 68, 0.14),
+    inset 0 1px 2px rgba(255, 255, 255, 0.45),
+    0 0 0 10px rgba(11, 18, 24, 0.55),
     0 0 32px rgba(239, 68, 68, 0.55),
     0 12px 24px rgba(0, 0, 0, 0.6);
   transition: transform 0.15s ease;
@@ -245,7 +250,7 @@ html, body, #root {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--text-muted);
+  color: #CBD5E1;
 }
 
 /* Solid High-Contrast Cards */
@@ -407,7 +412,9 @@ html, body, #root {
 }
 
 .triage-card {
-  background: var(--surface-solid);
+  background: rgba(18, 28, 36, 0.90);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
   padding: 8px 6px;
@@ -478,7 +485,7 @@ html, body, #root {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   width: min(456px, calc(100vw - 20px));
   height: 60px;
   border-radius: 18px;

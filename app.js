@@ -540,7 +540,7 @@ function App() {
     <div className="map-base-layer" aria-label="Pune Dispatch Map">
       <${MapContainer}
         center=${PUNE_CENTER}
-        zoom=${13}
+        zoom=${14}
         style=${{ height: '100%', width: '100%' }}
         scrollWheelZoom=${true}
         zoomControl=${false}
