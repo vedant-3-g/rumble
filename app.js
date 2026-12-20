@@ -229,38 +229,7 @@ function App() {
     };
   }, []);
 
-  useEffect(() => {
-    const now = Date.now();
-    if (now - lastOverpassRef.current < 60000) return;
-    lastOverpassRef.current = now;
-    const [lat, lng] = patientCoords;
-    const query = `[out:json][timeout:10];(node["amenity"="hospital"](around:5000,${lat},${lng});way["amenity"="hospital"](around:5000,${lat},${lng}););out center 15;`;
-    fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`)
-      .then((res) => res.json())
-      .then((json) => {
-        if (!json?.elements) return;
-        const parsed = json.elements
-          .map((el) => ({
-            id: `osm-${el.id}`,
-            name: el.tags?.name || 'Nearby Hospital',
-            lat: el.lat ?? el.center?.lat,
-            lng: el.lon ?? el.center?.lon,
-            cardiac_beds: 2,
-            trauma_beds: 2,
-            maternity_beds: 2,
-            isOsm: true
-          }))
-          .filter((h) => h.lat && h.lng && h.name !== 'Nearby Hospital');
-        setOsmHospitals(parsed);
-      })
-      .catch(() => {});
-  }, [patientCoords]);
-
-  const allHospitals = useMemo(() => {
-    const existingNames = new Set(hospitals.map((h) => h.name.toLowerCase()));
-    const uniqueOsm = osmHospitals.filter((h) => !existingNames.has(h.name.toLowerCase()));
-    return [...hospitals, ...uniqueOsm];
-  }, [hospitals, osmHospitals]);
+  const allHospitals = hospitals;
 
   const sosActive = Boolean(activeEmergency);
 
