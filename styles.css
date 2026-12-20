@@ -64,13 +64,10 @@ html, body, #root {
 
 .map-vignette {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 316px;
-  z-index: 400;
+  inset: 0;
+  z-index: 380;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(9, 18, 23, 0) 0%, rgba(9, 18, 23, 0.28) 22%, rgba(9, 18, 23, 0.78) 57%, rgba(9, 18, 23, 0.95) 82%, #091217 100%);
+  background: linear-gradient(180deg, rgba(9, 18, 22, 0.98) 0%, rgba(9, 18, 22, 0.12) 24%, rgba(9, 18, 22, 0) 58%, #091216 100%);
 }
 
 /* Selective Frosted Glass */
