@@ -1,8 +1,8 @@
 :root {
-  --bg-dark: #0B1218;
-  --surface-solid: #0B1218;
-  --surface-card: #121C24;
-  --glass-overlay: rgba(18, 28, 36, 0.85);
+  --bg-dark: #0B1015;
+  --surface-solid: #111D22;
+  --surface-card: #172328;
+  --glass-overlay: rgba(17, 29, 34, 0.85);
   --glass-border: rgba(255, 255, 255, 0.12);
   --text-primary: #F8FAFC;
   --text-muted: #8FA0AD;
@@ -49,12 +49,12 @@ html, body, #root {
 
 .map-base-layer,
 .leaflet-container {
-  background-color: #0B1218;
+  background-color: #111D22;
 }
 
 .leaflet-tile-pane {
-  filter: brightness(0.9) contrast(0.9) saturate(0.8) hue-rotate(10deg);
-  opacity: 0.7;
+  filter: brightness(0.95) contrast(1.05) saturate(0.85) hue-rotate(18deg) sepia(0.12);
+  opacity: 0.78;
 }
 
 .leaflet-labelsPane-pane {
