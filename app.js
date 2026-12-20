@@ -101,6 +101,7 @@ function App() {
   const [activeView, setActiveView] = useState('Patient SOS');
   const [ambulances, setAmbulances] = useState(FALLBACK_AMBULANCES);
   const [hospitals, setHospitals] = useState(FALLBACK_HOSPITALS);
+  const [osmHospitals, setOsmHospitals] = useState([]);
   const [activeEmergency, setActiveEmergency] = useState(null);
   const [triageType, setTriageType] = useState('Cardiac / Chest Pain');
   const [isBystander, setIsBystander] = useState(false);
@@ -207,6 +208,36 @@ function App() {
       supabase.removeChannel(channel);
     };
   }, []);
+
+  useEffect(() => {
+    const [lat, lng] = patientCoords;
+    const query = `[out:json][timeout:10];(node["amenity"="hospital"](around:5000,${lat},${lng});way["amenity"="hospital"](around:5000,${lat},${lng}););out center 15;`;
+    fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!json?.elements) return;
+        const parsed = json.elements
+          .map((el) => ({
+            id: `osm-${el.id}`,
+            name: el.tags?.name || 'Nearby Hospital',
+            lat: el.lat ?? el.center?.lat,
+            lng: el.lon ?? el.center?.lon,
+            cardiac_beds: 2,
+            trauma_beds: 2,
+            maternity_beds: 2,
+            isOsm: true
+          }))
+          .filter((h) => h.lat && h.lng && h.name !== 'Nearby Hospital');
+        setOsmHospitals(parsed);
+      })
+      .catch(() => {});
+  }, [patientCoords]);
+
+  const allHospitals = useMemo(() => {
+    const existingNames = new Set(hospitals.map((h) => h.name.toLowerCase()));
+    const uniqueOsm = osmHospitals.filter((h) => !existingNames.has(h.name.toLowerCase()));
+    return [...hospitals, ...uniqueOsm];
+  }, [hospitals, osmHospitals]);
 
   const sosActive = Boolean(activeEmergency);
 
@@ -456,14 +487,14 @@ function App() {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
-        ${hospitals.map((hosp) => html`
+        ${allHospitals.map((hosp) => html`
           <${Marker}
             key=${hosp.id}
             position=${[hosp.lat, hosp.lng]}
-            icon=${createPinIcon('#10B981', 'HOSP')}
+            icon=${createPinIcon(hosp.isOsm ? '#38BDF8' : '#10B981', 'HOSP')}
           >
             <${Popup}>
-              <strong>${hosp.name}</strong><br />
+              <strong>${hosp.name}</strong>${hosp.isOsm ? ' (OSM Nearby)' : ''}<br />
               Cardiac: ${hosp.cardiac_beds} • Trauma: ${hosp.trauma_beds} • Maternity: ${hosp.maternity_beds}
             <//>
           <//>
@@ -567,7 +598,7 @@ function App() {
 
       <main className="bottom-dock">
         <div className="map-legend obsidian-glass">
-          <span className="legend-item"><span className="dot dot-green"></span> Hospitals (${hospitals.length})</span>
+          <span className="legend-item"><span className="dot dot-green"></span> Hospitals (${allHospitals.length})</span>
           <span className="legend-item"><span className="dot dot-amber"></span> Available Amb</span>
           <span className="legend-item"><span className="dot dot-red"></span> Active SOS / Radar</span>
         </div>
@@ -778,7 +809,7 @@ function App() {
           <section className="panel-card obsidian-glass">
             <div className="panel-heading">
               <span>Hospital Command</span>
-              <span className="status-pill green">${hospitals.length} HOSPITALS ONLINE</span>
+              <span className="status-pill green">${allHospitals.length} HOSPITALS ONLINE</span>
             </div>
 
         ${sosActive && html`
