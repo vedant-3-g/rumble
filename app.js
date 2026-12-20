@@ -77,6 +77,27 @@ const DEMO_LOCATIONS = [
   { label: 'Hadapsar', coords: [18.5089, 73.9259] }
 ];
 
+function createLiveAmbulanceIcon(label) {
+  return L.divIcon({
+    className: 'custom-pin',
+    html: `<div style="position:relative;width:56px;height:56px;display:flex;align-items:center;justify-content:center;" title="${label}">
+      <div class="live-gps-ring" style="width:56px;height:56px;border:none;background:rgba(34,197,94,0.1);"></div>
+      <div style="position:absolute;width:44px;height:44px;border-radius:9999px;background:rgba(34,197,94,0.2);"></div>
+      <div style="position:relative;width:32px;height:32px;border-radius:9999px;background:#164833;border:1px solid rgba(34,197,94,0.9);display:flex;align-items:center;justify-content:center;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 17h4V5H2v12h3"/>
+          <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/>
+          <path d="M14 17h1"/>
+          <circle cx="7.5" cy="17.5" r="2.5"/>
+          <circle cx="17.5" cy="17.5" r="2.5"/>
+        </svg>
+      </div>
+    </div>`,
+    iconSize: [56, 56],
+    iconAnchor: [28, 28]
+  });
+}
+
 function createStandbyAmbulanceIcon(label) {
   return L.divIcon({
     className: 'custom-pin',
@@ -606,6 +627,8 @@ function App() {
           const ringClass = isLive ? 'live-gps-ring' : 'radar-ring';
           const icon = isStandby
             ? createStandbyAmbulanceIcon(amb.id)
+            : isLive && amb.status === 'AVAILABLE'
+            ? createLiveAmbulanceIcon(amb.id)
             : createPinIcon(
                 pinColor,
                 isLive ? `${amb.id} LIVE` : amb.id,

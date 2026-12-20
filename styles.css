@@ -64,12 +64,13 @@ html, body, #root {
 
 .map-vignette {
   position: fixed;
-  inset: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 316px;
   z-index: 400;
   pointer-events: none;
-  background:
-    linear-gradient(to bottom, rgba(11, 18, 24, 0.8) 0%, transparent 15%),
-    linear-gradient(to top, #0B1218 0%, transparent 45%);
+  background: linear-gradient(180deg, rgba(9, 18, 23, 0) 0%, rgba(9, 18, 23, 0.28) 22%, rgba(9, 18, 23, 0.78) 57%, rgba(9, 18, 23, 0.95) 82%, #091217 100%);
 }
 
 /* Selective Frosted Glass */
@@ -301,10 +302,14 @@ html, body, #root {
 }
 
 .hold-hint {
-  font-size: 11px;
+  font-family: 'Inter', sans-serif;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #CBD5E1;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 1.6px;
+  color: #F5F8FA;
+  text-align: center;
+  margin-top: 12px;
 }
 
 /* Solid High-Contrast Cards */
