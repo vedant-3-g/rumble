@@ -108,7 +108,9 @@ function distanceSq(a, b) {
 function App() {
   const [activeView, setActiveView] = useState('Patient SOS');
   const [ambulances, setAmbulances] = useState(FALLBACK_AMBULANCES);
-  const [hospitals, setHospitals] = useState(FALLBACK_HOSPITALS);
+  const [hospitals, setHospitals] = useState([]);
+  const [hospitalsError, setHospitalsError] = useState(false);
+  const [hospitalsLoading, setHospitalsLoading] = useState(true);
   const [osmHospitals, setOsmHospitals] = useState([]);
   const [activeEmergency, setActiveEmergency] = useState(null);
   const [triageType, setTriageType] = useState('Cardiac / Chest Pain');
@@ -136,7 +138,40 @@ function App() {
   const holdTimerRef = useRef(null);
   const driveTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
-  const lastOverpassRef = useRef(0);
+  const lastHospitalCoordsRef = useRef(null);
+
+  const fetchLiveHospitals = async (lat, lng, force = false) => {
+    if (!force && lastHospitalCoordsRef.current) {
+      const [prevLat, prevLng] = lastHospitalCoordsRef.current;
+      const approxMeters = Math.sqrt(distanceSq([lat, lng], [prevLat, prevLng])) * 111320;
+      if (approxMeters < 500) return;
+    }
+    lastHospitalCoordsRef.current = [lat, lng];
+    setHospitalsLoading(true);
+    setHospitalsError(false);
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const res = await fetch(`/api/hospitals?lat=${lat}&lng=${lng}&radius=5000`, {
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('API error');
+      const json = await res.json();
+      setHospitals(json.hospitals || []);
+      setHospitalsError((json.hospitals || []).length === 0);
+    } catch (_) {
+      clearTimeout(timer);
+      setHospitalsError(true);
+    } finally {
+      setHospitalsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchLiveHospitals(patientCoords[0], patientCoords[1]);
+  }, [patientCoords]);
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -847,6 +882,21 @@ function App() {
               <span>Hospital Command</span>
               <span className="status-pill green">${allHospitals.length} HOSPITALS ONLINE</span>
             </div>
+
+            ${hospitalsError && allHospitals.length === 0 && html`
+              <div className="bento-tile">
+                <div className="item-top">
+                  <span>No live hospitals found nearby</span>
+                  <button
+                    type="button"
+                    className="sim-btn"
+                    onClick=${() => fetchLiveHospitals(patientCoords[0], patientCoords[1], true)}
+                  >
+                    Retry
+                  </button>
+                </div>
+              </div>
+            `}
 
         ${sosActive && html`
               <div className="bento-tile">

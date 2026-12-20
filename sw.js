@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rumble-aid-v17';
+const CACHE_NAME = 'rumble-aid-v20';
 const ASSETS = [
   '/',
   '/index.html',
@@ -27,6 +27,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) return;
+  const url = new URL(event.request.url);
+  if (url.pathname.startsWith('/api/')) return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {
