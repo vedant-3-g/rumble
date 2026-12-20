@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rumble-aid-v37';
+const CACHE_NAME = 'rumble-aid-v38';
 const ASSETS = [
   '/',
   '/index.html',

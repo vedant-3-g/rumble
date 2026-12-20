@@ -880,17 +880,20 @@ function App() {
         </div>
 
         ${showHospitalsSheet && html`
-          <div className="bottom-sheet glass-overlay" role="dialog" aria-label="Nearby hospitals">
+          <div className="bottom-sheet" role="dialog" aria-label="Nearby hospitals">
             <div className="sheet-handle"></div>
             <div className="sheet-header">
               <div>
-                <div style=${{ fontSize: '18px', fontWeight: 800 }}>Nearby hospitals</div>
-                <div className="section-sub" style=${{ marginBottom: 0 }}>
-                  ${hospitalsLoading
-                    ? 'Searching for nearby emergency departments...'
-                    : hospitalsError
-                    ? 'Hospital updates paused'
-                    : `${allHospitals.length} found • Nearest first`}
+                <div className="sheet-title">Nearby hospitals</div>
+                <div className="sheet-status-row">
+                  <span style=${{ width: '6px', height: '6px', borderRadius: '50%', background: '#22C55E', display: 'inline-block' }}></span>
+                  <span>
+                    ${hospitalsLoading
+                      ? 'Searching for nearby emergency departments...'
+                      : hospitalsError
+                      ? 'Hospital updates paused'
+                      : `${allHospitals.length} found • Nearest first`}
+                  </span>
                 </div>
               </div>
               <button type="button" className="sheet-close" onClick=${() => setShowHospitalsSheet(false)}>✕</button>
@@ -929,10 +932,10 @@ function App() {
                 <div key=${hosp.id} className="hosp-row">
                   <div className="hosp-top">
                     <span>${hosp.name}</span>
-                    <span className="status-pill cyan">24/7 ER</span>
+                    <span className="er-pill">24/7 ER</span>
                   </div>
                   <div className="hosp-bottom">
-                    <span className="display-eta" style=${{ fontSize: '18px' }}>${eta} min • ${distKm} km</span>
+                    <span className="hosp-eta">${eta} min • ${distKm} km</span>
                     <div style=${{ display: 'flex', gap: '6px' }}>
                       <button
                         type="button"
