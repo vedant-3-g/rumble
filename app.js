@@ -964,57 +964,85 @@ function App() {
       `}
 
       ${activeView === 'Ambulance Driver' && html`
-        <div style=${{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div className="driver-top-wash" aria-hidden="true"></div>
+        <div className="driver-stack">
           <div>
             <div className="section-title">Driver console</div>
-            <div className="section-sub">Pune EMS • ${driverUnit?.id}</div>
+            <div className="section-sub" style=${{ marginBottom: 0 }}>Pune EMS • ${driverUnit?.id || 'ALS-01'}</div>
           </div>
 
-          <div className="solid-card">
+          <div className="driver-broadcast-card">
             <div className="hosp-top">
-              <div>
-                <div>Broadcast live GPS</div>
-                <div className="section-sub" style=${{ marginBottom: 0 }}>
-                  ${isBroadcastingGps ? 'Online • Location shared with dispatch' : 'Go Online'}
+              <div style=${{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div className="driver-icon-box" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A4ECF2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+                    <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+                    <line x1="12" y1="20" x2="12.01" y2="20" />
+                  </svg>
+                </div>
+                <div>
+                  <div style=${{ fontSize: '15px', fontWeight: 700, color: '#F5F8FA' }}>Broadcast live GPS</div>
+                  <div className="section-sub" style=${{ marginBottom: 0 }}>
+                    ${isBroadcastingGps ? 'Sharing live coordinates' : 'Go Online'}
+                  </div>
                 </div>
               </div>
               <button
                 type="button"
-                className=${isBroadcastingGps ? 'btn-route' : 'btn-call'}
+                aria-label="Toggle live GPS broadcast"
+                className=${`driver-toggle ${isBroadcastingGps ? 'on' : 'off'}`}
                 onClick=${() => setIsBroadcastingGps((v) => !v)}
               >
-                ${isBroadcastingGps ? 'ON' : 'OFF'}
+                <span className="driver-toggle-thumb"></span>
               </button>
             </div>
+            <div className="driver-divider"></div>
+            <div className="hosp-bottom" style=${{ fontSize: '12px', fontWeight: 600 }}>
+              <span style=${{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: isBroadcastingGps ? '#22C55E' : '#8FA0AD' }}>
+                <span className="dot" style=${{ background: isBroadcastingGps ? '#22C55E' : '#8FA0AD' }}></span>
+                ${isBroadcastingGps ? 'Online' : 'Standby'}
+              </span>
+              <span style=${{ color: '#8FA0AD' }}>Location shared with dispatch</span>
+            </div>
           </div>
 
-          <div className="solid-card">
-            <div className="section-sub" style=${{ marginBottom: 0, fontWeight: 700 }}>LIVE TELEMETRY</div>
-            <div className="display-eta" style=${{ fontSize: '28px' }}>
-              ${isSimulatingDrive ? '42' : '00'} <span style=${{ fontSize: '14px', color: '#94A3B8' }}>km/h</span>
+          <div className="driver-telemetry-card">
+            <div className="telemetry-kicker">LIVE TELEMETRY</div>
+            <div className="hosp-bottom">
+              <div className="telemetry-speed">
+                ${isSimulatingDrive ? '42' : '00'} <span style=${{ fontSize: '14px', fontWeight: 600, color: '#91A6B0', letterSpacing: 0 }}>km/h</span>
+              </div>
+              <svg width="116" height="32" viewBox="0 0 116 32" fill="none" aria-hidden="true">
+                <line x1="0" y1="22" x2="116" y2="22" stroke="#294550" stroke-width="1" stroke-dasharray="4 4" />
+                <polyline points="0,24 18,22 36,14 54,18 72,8 92,12 116,6" stroke="#A4ECF2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
             </div>
+            <div className="telemetry-divider"></div>
             <div className="section-sub tabular-nums" style=${{ marginBottom: 0 }}>
-              ${driverUnit?.lat.toFixed(4)}° N • ${driverUnit?.lng.toFixed(4)}° E
+              ${(driverUnit?.lat ?? 18.5245).toFixed(4)}° N · ${(driverUnit?.lng ?? 73.8485).toFixed(4)}° E
             </div>
           </div>
 
-          <div className="solid-card">
+          <div className="driver-emergency-card">
             ${sosActive && activeEmergency?.assigned_ambulance_id === driverUnit?.id ? html`
               <div className="hosp-top">
-                <span className="status-pill red">INCOMING EMERGENCY</span>
-                <span className="status-pill amber">${activeEmergency.status}</span>
+                <span className="emergency-badge-pill">INCOMING EMERGENCY</span>
+                <span className="section-sub tabular-nums" style=${{ marginBottom: 0 }}>${activeEmergency.status}</span>
               </div>
-              <div style=${{ fontSize: '18px', fontWeight: 800 }}>${activeEmergency.triage_type}</div>
+              <div style=${{ fontSize: '19px', fontWeight: 800, color: '#F5F8FA' }}>${activeEmergency.triage_type}</div>
               <div className="section-sub tabular-nums" style=${{ marginBottom: 0 }}>
-                ${activeEmergency.patient_lat.toFixed(4)}, ${activeEmergency.patient_lng.toFixed(4)} → ${assignedHospital?.name || 'Hospital'}
+                ${activeEmergency.patient_lat.toFixed(4)}, ${activeEmergency.patient_lng.toFixed(4)} → ${assignedHospital?.name || 'Pune Hospital'}
               </div>
-              <div className="display-eta" style=${{ fontSize: '22px' }}>${routeEtaMin} min</div>
+              <div className="emergency-divider"></div>
+              <div className="display-eta" style=${{ fontSize: '24px', color: '#F5F8FA' }}>${routeEtaMin} min</div>
               <div style=${{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                <button type="button" className="btn-dark-solid" onClick=${resetSOS}>Decline</button>
-                <button type="button" className="btn-primary-solid" onClick=${acceptAndStartDrive}>Accept</button>
+                <button type="button" className="btn-decline" onClick=${resetSOS}>Decline</button>
+                <button type="button" className="btn-accept" onClick=${acceptAndStartDrive}>Accept</button>
               </div>
               <div style=${{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                <button type="button" className="btn-dark-solid" onClick=${simulateLiveDrive}>
+                <button type="button" className="btn-decline" onClick=${simulateLiveDrive}>
                   ${isSimulatingDrive ? 'Driving...' : 'Simulate Drive'}
                 </button>
                 <button type="button" className="btn-danger-solid" onClick=${resetSOS}>Complete</button>

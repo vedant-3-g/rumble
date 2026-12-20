@@ -628,6 +628,171 @@ html, body, #root {
   100% { background-position: -200% 0; }
 }
 
+/* Driver Console (03 · Ambulance driver) */
+.driver-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.driver-top-wash {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 220px;
+  background: linear-gradient(180deg, #15252E 0%, rgba(11, 16, 21, 0) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.driver-broadcast-card {
+  background: #162229;
+  border: 1px solid #304149;
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.driver-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #21383E;
+  border: 1px solid #405B60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.driver-toggle {
+  width: 50px;
+  height: 28px;
+  border-radius: 9999px;
+  border: none;
+  padding: 3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: background 0.15s ease, justify-content 0.15s ease;
+}
+
+.driver-toggle.on {
+  background: #22C55E;
+  justify-content: flex-end;
+}
+
+.driver-toggle.off {
+  background: #28363E;
+  justify-content: flex-start;
+}
+
+.driver-toggle-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #0A2617;
+}
+
+.driver-divider {
+  height: 1px;
+  background: #304149;
+  width: 100%;
+}
+
+.driver-telemetry-card {
+  background: #10242C;
+  border: 1px solid #34505B;
+  border-radius: 23px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.telemetry-kicker {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.65px;
+  color: #91A6B0;
+}
+
+.telemetry-speed {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -1.8px;
+  line-height: 1;
+  color: #F5F8FA;
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-divider {
+  height: 1px;
+  background: #2F4954;
+  width: 100%;
+}
+
+.driver-emergency-card {
+  background: #1C2128;
+  border: 1px solid #733F46;
+  border-left: 3px solid #EF4444;
+  border-radius: 19px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.emergency-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #38252C;
+  color: #FF8888;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+
+.emergency-divider {
+  height: 1px;
+  background: #43353E;
+  width: 100%;
+}
+
+.btn-decline {
+  height: 46px;
+  border-radius: 12px;
+  background: #28313A;
+  border: 1px solid #48535E;
+  color: #F5F8FA;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-accept {
+  height: 46px;
+  border-radius: 12px;
+  background: #A4ECF2;
+  border: none;
+  color: #0A1419;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 /* Command & Driver Layouts */
 .kpi-grid {
   display: grid;
