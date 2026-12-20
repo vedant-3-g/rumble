@@ -756,10 +756,8 @@ function App() {
     <div className="app-shell">
       <header className="top-bar">
         <div className="brand-title">
-          <div className="brand-mark" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A4ECF2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-            </svg>
+          <div className=${`brand-mark ${activeView !== 'Patient SOS' ? 'compact' : ''}`}>
+            <img src="./chopper.jpg" alt="RumbleAid" className="brand-mark-img" />
           </div>
           <span>RumbleAid</span>
         </div>
