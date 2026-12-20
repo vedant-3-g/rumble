@@ -77,6 +77,33 @@ const DEMO_LOCATIONS = [
   { label: 'Hadapsar', coords: [18.5089, 73.9259] }
 ];
 
+function createStandbyAmbulanceIcon(label) {
+  return L.divIcon({
+    className: 'custom-pin',
+    html: `<div style="
+      width:32px;
+      height:32px;
+      border-radius:9999px;
+      background:#333128;
+      border:1px solid rgba(245, 158, 11, 0.55);
+      box-shadow:0 0 0 4px rgba(245, 158, 11, 0.18), 0 2px 8px rgba(0,0,0,0.65);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    " title="${label}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 17h4V5H2v12h3"/>
+        <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/>
+        <path d="M14 17h1"/>
+        <circle cx="7.5" cy="17.5" r="2.5"/>
+        <circle cx="17.5" cy="17.5" r="2.5"/>
+      </svg>
+    </div>`,
+    iconSize: [32, 32],
+    iconAnchor: [16, 16]
+  });
+}
+
 function createPinIcon(color, text, pulsing = false, ringClass = 'radar-ring') {
   const ring = pulsing ? `<div class="${ringClass}"></div>` : '';
   return L.divIcon({
@@ -574,18 +601,22 @@ function App() {
 
         ${ambulances.map((amb) => {
           const isLive = liveGpsIds.includes(amb.id);
+          const isStandby = amb.status === 'AVAILABLE' && !isLive;
           const pinColor = amb.status !== 'AVAILABLE' ? '#EF4444' : (isLive ? '#10B981' : '#F59E0B');
           const ringClass = isLive ? 'live-gps-ring' : 'radar-ring';
+          const icon = isStandby
+            ? createStandbyAmbulanceIcon(amb.id)
+            : createPinIcon(
+                pinColor,
+                isLive ? `${amb.id} LIVE` : amb.id,
+                amb.status !== 'AVAILABLE' || isLive,
+                ringClass
+              );
           return html`
           <${Marker}
             key=${amb.id}
             position=${[amb.lat, amb.lng]}
-            icon=${createPinIcon(
-              pinColor,
-              isLive ? `${amb.id} LIVE` : amb.id,
-              amb.status !== 'AVAILABLE' || isLive,
-              ringClass
-            )}
+            icon=${icon}
           >
             <${Popup}>
               <strong>${amb.id} (${amb.type})${isLive ? ' • LIVE GPS' : ''}</strong><br />
