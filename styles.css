@@ -739,22 +739,36 @@ html, body, #root {
 }
 
 .driver-emergency-card {
+  width: 100%;
+  min-height: 276px;
+  position: relative;
+  overflow: hidden;
   background: #1C2128;
   border: 1px solid #733F46;
-  border-left: 3px solid #EF4444;
   border-radius: 19px;
-  padding: 15px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: space-between;
+}
+
+.emergency-left-rail {
+  position: absolute;
+  left: 0;
+  top: 31px;
+  width: 3px;
+  height: 44px;
+  background: #EF4444;
+  border-radius: 2px;
+  pointer-events: none;
 }
 
 .emergency-badge-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 9px;
-  border-radius: 8px;
+  padding: 5px 8px;
+  border-radius: 7px;
   background: #38252C;
   color: #FF8888;
   font-family: 'Inter', system-ui, sans-serif;
@@ -763,14 +777,59 @@ html, body, #root {
   letter-spacing: 0.6px;
 }
 
+.emergency-code {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  color: #AEBBC4;
+}
+
+.emergency-title {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 23px;
+  line-height: 29px;
+  font-weight: 800;
+  letter-spacing: -0.65px;
+  color: #F5F8FA;
+}
+
+.emergency-loc {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #AEBBC4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .emergency-divider {
   height: 1px;
   background: #43353E;
   width: 100%;
+  margin: 10px 0;
+}
+
+.emergency-eta {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 31px;
+  line-height: 39px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  color: #F5F8FA;
+  font-variant-numeric: tabular-nums;
+}
+
+.emergency-actions {
+  display: grid;
+  grid-template-columns: 122px 1fr;
+  gap: 12px;
+  margin-top: 14px;
 }
 
 .btn-decline {
-  height: 46px;
+  height: 51px;
   border-radius: 12px;
   background: #28313A;
   border: 1px solid #48535E;
@@ -782,7 +841,7 @@ html, body, #root {
 }
 
 .btn-accept {
-  height: 46px;
+  height: 51px;
   border-radius: 12px;
   background: #A4ECF2;
   border: none;

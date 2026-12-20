@@ -1026,26 +1026,32 @@ function App() {
           </div>
 
           <div className="driver-emergency-card">
+            <span className="emergency-left-rail" aria-hidden="true"></span>
             ${sosActive && activeEmergency?.assigned_ambulance_id === driverUnit?.id ? html`
-              <div className="hosp-top">
-                <span className="emergency-badge-pill">INCOMING EMERGENCY</span>
-                <span className="section-sub tabular-nums" style=${{ marginBottom: 0 }}>${activeEmergency.status}</span>
+              <div>
+                <div className="hosp-top" style=${{ marginBottom: '10px' }}>
+                  <span className="emergency-badge-pill">INCOMING EMERGENCY</span>
+                  <span className="emergency-code tabular-nums">#${String(activeEmergency.id).slice(0, 6).toUpperCase()}</span>
+                </div>
+                <div className="emergency-title">${activeEmergency.triage_type}</div>
+                <div className="emergency-loc tabular-nums">
+                  ${activeEmergency.patient_lat.toFixed(4)}, ${activeEmergency.patient_lng.toFixed(4)} → ${assignedHospital?.name || 'Pune Hospital'}
+                </div>
+                <div className="emergency-divider"></div>
+                <div className="emergency-eta">${routeEtaMin} min</div>
+                <div style=${{ fontSize: '11px', color: '#AEBBC4' }}>Estimated travel time</div>
               </div>
-              <div style=${{ fontSize: '19px', fontWeight: 800, color: '#F5F8FA' }}>${activeEmergency.triage_type}</div>
-              <div className="section-sub tabular-nums" style=${{ marginBottom: 0 }}>
-                ${activeEmergency.patient_lat.toFixed(4)}, ${activeEmergency.patient_lng.toFixed(4)} → ${assignedHospital?.name || 'Pune Hospital'}
-              </div>
-              <div className="emergency-divider"></div>
-              <div className="display-eta" style=${{ fontSize: '24px', color: '#F5F8FA' }}>${routeEtaMin} min</div>
-              <div style=${{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                <button type="button" className="btn-decline" onClick=${resetSOS}>Decline</button>
-                <button type="button" className="btn-accept" onClick=${acceptAndStartDrive}>Accept</button>
-              </div>
-              <div style=${{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                <button type="button" className="btn-decline" onClick=${simulateLiveDrive}>
-                  ${isSimulatingDrive ? 'Driving...' : 'Simulate Drive'}
-                </button>
-                <button type="button" className="btn-danger-solid" onClick=${resetSOS}>Complete</button>
+              <div>
+                <div className="emergency-actions">
+                  <button type="button" className="btn-decline" onClick=${resetSOS}>Decline</button>
+                  <button type="button" className="btn-accept" onClick=${acceptAndStartDrive}>Accept</button>
+                </div>
+                <div style=${{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '8px' }}>
+                  <button type="button" className="btn-decline" style=${{ height: '40px' }} onClick=${simulateLiveDrive}>
+                    ${isSimulatingDrive ? 'Driving...' : 'Simulate Drive'}
+                  </button>
+                  <button type="button" className="btn-danger-solid" style=${{ minHeight: '40px' }} onClick=${resetSOS}>Complete</button>
+                </div>
               </div>
             ` : html`
               <div className="hosp-top">
