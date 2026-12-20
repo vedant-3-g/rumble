@@ -120,7 +120,7 @@ function App() {
   const [isSimulatedPin, setIsSimulatedPin] = useState(true);
   const [routeCoords, setRouteCoords] = useState(null);
   const [routeEtaMin, setRouteEtaMin] = useState(6);
-  const [showSmsFallback, setShowSmsFallback] = useState(false);
+  const [showHospitalsSheet, setShowHospitalsSheet] = useState(false);
   const [selectedDriverId, setSelectedDriverId] = useState('ALS-01');
   const [holdProgress, setHoldProgress] = useState(0);
   const [isHolding, setIsHolding] = useState(false);
@@ -641,304 +641,332 @@ function App() {
     ${toastMsg && html`<div className="toast-banner" role="status">${toastMsg}</div>`}
 
     <div className="app-shell">
-      <header className="top-header obsidian-glass">
-        <div className="brand-row">
-          <div className="brand-title">
-            <img src="./chopper.jpg" alt="rumble aid Chopper mascot" className="brand-chopper" />
-            <span>rumble aid</span>
-          </div>
-          <div className="header-actions">
-            <button type="button" className="reset-demo-btn" onClick=${resetDemoData}>
-              Reset Demo Data
-            </button>
-          </div>
+      <header className="top-bar">
+        <div className="brand-title">
+          <img src="./chopper.jpg" alt="RumbleAid" className="brand-chopper" />
+          <span>RumbleAid</span>
         </div>
-
-        <nav className="switcher-bar" aria-label="View Switcher">
-          ${['Patient SOS', 'Ambulance Driver', 'Hospital Command'].map((view) => html`
-            <button
-              key=${view}
-              type="button"
-              className=${`switcher-btn ${activeView === view ? 'active' : ''}`}
-              onClick=${() => setActiveView(view)}
-            >
-              ${view}
-            </button>
-          `)}
-        </nav>
+        <div className="header-right">
+          <button type="button" className="reset-demo-btn glass-overlay" onClick=${resetDemoData}>
+            Reset Demo
+          </button>
+          <span className="pill-status glass-overlay">
+            <span className="dot dot-green"></span>
+            ${activeView === 'Patient SOS' ? 'GPS LIVE' : activeView === 'Ambulance Driver' ? (driverUnit?.id || 'ALS-01') : 'CONNECTED'}
+          </span>
+        </div>
       </header>
 
-      <main className="bottom-dock">
-        <div className="map-legend obsidian-glass">
-          <span className="legend-item"><span className="dot dot-green"></span> Hospitals (${allHospitals.length})</span>
-          <span className="legend-item"><span className="dot dot-amber"></span> Available Amb</span>
-          <span className="legend-item"><span className="dot dot-red"></span> Active SOS / Radar</span>
-        </div>
+      ${activeView === 'Patient SOS' && html`
+        <button
+          type="button"
+          className="nearby-trigger glass-overlay"
+          onClick=${() => setShowHospitalsSheet((v) => !v)}
+        >
+          <span>Nearby Hospitals (Live) • ${allHospitals.length}</span>
+          <span>${showHospitalsSheet ? '▾' : '›'}</span>
+        </button>
 
-        ${activeView === 'Patient SOS' && html`
-          <section className="panel-card obsidian-glass">
-            <div className="panel-heading">
-              <span>Patient SOS</span>
-              <div className="header-actions">
+        <div className="sos-stage">
+          <div className="map-legend glass-overlay">
+            <span className="legend-item"><span className="dot dot-green"></span> Live GPS</span>
+            <span className="legend-item"><span className="dot dot-amber"></span> Standby</span>
+            <span className="legend-item"><span className="dot dot-red"></span> SOS</span>
+          </div>
+
+          ${!sosActive ? html`
+            <div className="triage-grid" role="group" aria-label="Select Triage Type">
+              ${TRIAGE_TYPES.map((t) => html`
                 <button
+                  key=${t.id}
                   type="button"
-                  className="collapse-btn"
-                  onClick=${() => setSheetCollapsed((v) => !v)}
+                  className=${`triage-card ${triageType === t.id ? 'selected' : ''}`}
+                  onClick=${() => setTriageType(t.id)}
                 >
-                  ${sheetCollapsed ? 'Expand' : 'Minimize'}
+                  <span className="triage-title">${t.title}</span>
                 </button>
-                <span className=${`status-pill ${sosActive ? 'red' : 'green'}`}>
-                  ${sosActive ? 'SOS ACTIVE' : 'READY'}
-                </span>
-              </div>
-            </div>
-
-            ${!sheetCollapsed && (!sosActive ? html`
-              <div className="sim-row">
-                <span className="item-sub tabular-nums">
-                  Loc: ${locationLabel} (${patientCoords[0].toFixed(4)}, ${patientCoords[1].toFixed(4)})
-                </span>
-                <button type="button" className="sim-btn" onClick=${simulateDemoLocation}>
-                  Simulate Location near Katraj / Hadapsar
-                </button>
-              </div>
-
-              <div className="triage-grid" role="group" aria-label="Select Triage Type">
-                ${TRIAGE_TYPES.map((t) => html`
-                  <button
-                    key=${t.id}
-                    type="button"
-                    className=${`triage-card ${triageType === t.id ? 'selected' : ''}`}
-                    onClick=${() => setTriageType(t.id)}
-                  >
-                    <span className="triage-title">${t.title}</span>
-                    <span className="triage-sub">${t.sub}</span>
-                  </button>
-                `)}
-              </div>
-
-              <div className="sos-orb-wrap">
-                <button
-                  type="button"
-                  className=${`sos-orb-btn ${isHolding ? 'holding' : ''}`}
-                  onPointerDown=${startHold}
-                  onPointerUp=${cancelHold}
-                  onPointerLeave=${cancelHold}
-                  onPointerCancel=${cancelHold}
-                >
-                  <svg className="sos-orb-ring" viewBox="0 0 180 180">
-                    <circle cx="90" cy="90" r=${ringRadius} fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="6" />
-                    <circle
-                      cx="90"
-                      cy="90"
-                      r=${ringRadius}
-                      fill="none"
-                      stroke="#FFFFFF"
-                      stroke-width="6"
-                      stroke-linecap="round"
-                      stroke-dasharray=${ringCircumference}
-                      stroke-dashoffset=${ringOffset}
-                    />
-                  </svg>
-                  <span className="sos-orb-label">HOLD 2 SECONDS FOR SOS</span>
-                </button>
-              </div>
-
-              <button
-                type="button"
-                className="sms-fallback-btn"
-                onClick=${() => setShowSmsFallback((v) => !v)}
-              >
-                Low Signal? Send Offline SMS Fallback
-              </button>
-
-              ${showSmsFallback && html`
-                <div className="sms-box">
-                  SOS|${patientCoords[0].toFixed(4)},${patientCoords[1].toFixed(4)}|${triageType}
-                </div>
-              `}
-            ` : html`
-              <div className="bento-grid">
-                <div className="bento-tile span-2">
-                  <div className="item-top">
-                    <span>Assigned: ${assignedAmbulance ? `${assignedAmbulance.id} (${assignedAmbulance.type})` : 'ALS-01'}</span>
-                    <span className="status-pill critical">CRITICAL</span>
-                  </div>
-                  <div className="ecg-wrap" aria-hidden="true">
-                    <svg className="ecg-svg" viewBox="0 0 220 26" preserveAspectRatio="none">
-                      <path className="ecg-path" d="M0 13 L45 13 L55 13 L62 4 L68 23 L75 2 L82 20 L88 13 L135 13 L145 13 L152 4 L158 23 L165 2 L172 20 L178 13 L220 13" />
-                    </svg>
-                  </div>
-                  <div className="item-sub tabular-nums">
-                    Triage: ${activeEmergency.triage_type}${activeEmergency.is_bystander ? ' (Bystander)' : ''} • ETA: ${routeEtaMin} mins • Golden Hour Elapsed: <strong>${formatGoldenHour(goldenSec)}</strong>
-                  </div>
-                </div>
-                <div className="bento-tile span-2">
-                  <div className="item-top">
-                    <span>Share Pre-Arrival Triage Notes</span>
-                  </div>
-                  <div className="notes-row">
-                    ${['Conscious', 'Airway Clear', 'Severe Bleeding'].map((note) => html`
-                      <button
-                        key=${note}
-                        type="button"
-                        className=${`note-chip ${triageNotes.includes(note) ? 'active' : ''}`}
-                        onClick=${() => toggleTriageNote(note)}
-                      >
-                        ${note}
-                      </button>
-                    `)}
-                  </div>
-                </div>
-                <div className="bento-tile span-2">
-                  <div className="item-top">
-                    <span>Destination: ${assignedHospital?.name}</span>
-                    <span className="status-pill green">ER READY</span>
-                  </div>
-                  <div className="item-sub tabular-nums">
-                    Cardiac: ${assignedHospital?.cardiac_beds} • Trauma: ${assignedHospital?.trauma_beds} • Maternity: ${assignedHospital?.maternity_beds}
-                  </div>
-                </div>
-              </div>
-              <button type="button" className="action-btn btn-secondary" onClick=${resetSOS}>
-                CANCEL / RESET SOS
-              </button>
-            `)}
-          </section>
-        `}
-
-        ${activeView === 'Ambulance Driver' && html`
-          <section className="panel-card obsidian-glass">
-            <div className="panel-heading">
-              <span>Ambulance Driver</span>
-              <span className=${`status-pill ${driverUnit?.status === 'AVAILABLE' ? 'green' : 'red'}`}>
-                ${driverUnit?.status}
-              </span>
+              `)}
             </div>
 
             <button
               type="button"
-              className=${`action-btn ${isBroadcastingGps ? 'btn-active' : 'btn-secondary'}`}
-              onClick=${() => setIsBroadcastingGps((v) => !v)}
+              className=${`sos-orb-btn ${isHolding ? 'holding' : ''}`}
+              onPointerDown=${startHold}
+              onPointerUp=${cancelHold}
+              onPointerLeave=${cancelHold}
+              onPointerCancel=${cancelHold}
             >
-              ${isBroadcastingGps ? 'Broadcasting Live GPS (Tap to Go Offline)' : 'Go Online / Broadcast Live GPS'}
+              <svg className="sos-orb-ring" viewBox="0 0 142 142">
+                <circle cx="71" cy="71" r="65" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5" />
+                <circle
+                  cx="71"
+                  cy="71"
+                  r="65"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                  stroke-dasharray=${2 * Math.PI * 65}
+                  stroke-dashoffset=${2 * Math.PI * 65 * (1 - holdProgress / 100)}
+                />
+              </svg>
+              <span className="sos-orb-label">HOLD FOR<br />SOS</span>
             </button>
-
-            <div className="bento-grid">
-              ${ambulances.map((amb) => html`
-                <button
-                  key=${amb.id}
-                  type="button"
-                  className=${`action-btn ${selectedDriverId === amb.id ? 'btn-active' : 'btn-secondary'}`}
-                  onClick=${() => setSelectedDriverId(amb.id)}
-                >
-                  ${amb.id} (${amb.type})
-                </button>
-              `)}
-            </div>
-
-            ${sosActive && activeEmergency?.assigned_ambulance_id === driverUnit?.id ? html`
-              <div className="bento-tile">
-                <div className="item-top">
-                  <span>Incoming: ${activeEmergency.triage_type}</span>
-                  <span className="status-pill critical">${activeEmergency.status}</span>
-                </div>
-                <div className="item-sub tabular-nums">
-                  ${activeEmergency.is_bystander ? 'Bystander Report • ' : ''}Patient: ${activeEmergency.patient_lat.toFixed(4)}, ${activeEmergency.patient_lng.toFixed(4)}
-                </div>
-                <div className="item-sub">
-                  Hospital: <strong>${assignedHospital?.name}</strong>
-                </div>
+            <span className="hold-hint">HOLD 2s</span>
+          ` : html`
+            <div className="solid-card" style=${{ width: '100%' }}>
+              <div className="hosp-top">
+                <span>${assignedAmbulance ? `${assignedAmbulance.id} (${assignedAmbulance.type})` : 'ALS-01'}</span>
+                <span className="status-pill red">CRITICAL</span>
               </div>
-
-              <div className="button-row">
-                <button type="button" className="action-btn btn-emergency" onClick=${acceptAndStartDrive}>
-                  Accept & Start Drive
-                </button>
-                <button type="button" className="action-btn btn-secondary" onClick=${simulateLiveDrive}>
-                  ${isSimulatingDrive ? 'Driving Live...' : 'Simulate Live Drive'}
-                </button>
+              <div className="display-eta" style=${{ fontSize: '22px' }}>
+                ${routeEtaMin} min • ${assignedHospital?.name || 'Nearest ER'}
               </div>
-              <button type="button" className="action-btn btn-active" onClick=${resetSOS}>
-                Mark Arrived / Complete
+              <div className="section-sub tabular-nums" style=${{ marginBottom: 0 }}>
+                Golden Hour: ${formatGoldenHour(goldenSec)} • ${activeEmergency.triage_type}
+              </div>
+              <button type="button" className="btn-dark-solid" onClick=${resetSOS}>
+                Cancel / Reset SOS
               </button>
-            ` : html`
-              <div className="bento-tile">
-                <div className="item-top">
-                  <span>Active Unit: ${driverUnit?.id}</span>
-                  <span className=${`status-pill ${driverUnit?.type === 'ALS' ? 'cyan' : 'amber'}`}>${driverUnit?.type}</span>
-                </div>
-                <div className="item-sub">
-                  Driver: ${driverUnit?.driver_name} • Standby in Pune (no active emergency)
+            </div>
+          `}
+        </div>
+
+        ${showHospitalsSheet && html`
+          <div className="bottom-sheet glass-overlay" role="dialog" aria-label="Nearby hospitals">
+            <div className="sheet-handle"></div>
+            <div className="sheet-header">
+              <div>
+                <div style=${{ fontSize: '18px', fontWeight: 800 }}>Nearby hospitals</div>
+                <div className="section-sub" style=${{ marginBottom: 0 }}>
+                  ${hospitalsLoading
+                    ? 'Searching for nearby emergency departments...'
+                    : hospitalsError
+                    ? 'Hospital updates paused'
+                    : `${allHospitals.length} found • Nearest first`}
                 </div>
               </div>
-            `}
-          </section>
-        `}
-
-        ${activeView === 'Hospital Command' && html`
-          <section className="panel-card obsidian-glass">
-            <div className="panel-heading">
-              <span>Hospital Command</span>
-              <span className="status-pill green">${allHospitals.length} HOSPITALS ONLINE</span>
+              <button type="button" className="sheet-close" onClick=${() => setShowHospitalsSheet(false)}>✕</button>
             </div>
 
-            ${hospitalsError && allHospitals.length === 0 && html`
-              <div className="bento-tile">
-                <div className="item-top">
-                  <span>No live hospitals found nearby</span>
-                  <button
-                    type="button"
-                    className="sim-btn"
-                    onClick=${() => fetchLiveHospitals(patientCoords[0], patientCoords[1], true)}
-                  >
-                    Retry
-                  </button>
+            ${hospitalsLoading && html`
+              <div className="skeleton-box"></div>
+              <div className="skeleton-box"></div>
+              <div className="skeleton-box"></div>
+            `}
+
+            ${!hospitalsLoading && (hospitalsError || allHospitals.length === 0) && html`
+              <div className="solid-card" style=${{ textAlign: 'center', padding: '20px 14px' }}>
+                <div style=${{ fontSize: '16px', fontWeight: 800 }}>
+                  ${hospitalsError ? "Can't refresh hospitals" : 'No live hospitals found'}
                 </div>
+                <div className="section-sub" style=${{ marginBottom: '6px' }}>
+                  ${hospitalsError
+                    ? 'Check your connection, then try again.'
+                    : 'No live results are available near you. Tap to retry.'}
+                </div>
+                <button
+                  type="button"
+                  className="btn-primary-solid"
+                  onClick=${() => fetchLiveHospitals(patientCoords[0], patientCoords[1], true)}
+                >
+                  Tap to retry
+                </button>
               </div>
             `}
 
-        ${sosActive && html`
-              <div className="bento-tile">
-                <div className="item-top">
-                  <span>Incoming Alert → ${assignedHospital?.name}</span>
-                  <span className="status-pill critical tabular-nums">ETA ${routeEtaMin}m</span>
-                </div>
-                <div className="item-sub">
-                  Triage: <strong>${activeEmergency.triage_type}</strong> • Unit: ${activeEmergency.assigned_ambulance_id} • Notes: ${triageNotes.length ? triageNotes.join(', ') : 'None'}
-                </div>
-              </div>
-            `}
-
-            <div className="bento-grid">
-              ${hospitals.map((hosp) => html`
-                <div key=${hosp.id} className="bento-tile">
-                  <div className="item-top">
+            ${!hospitalsLoading && !hospitalsError && allHospitals.slice(0, 6).map((hosp) => {
+              const distKm = (Math.sqrt(distanceSq([hosp.lat, hosp.lng], patientCoords)) * 111.32).toFixed(1);
+              const eta = Math.max(2, Math.round(parseFloat(distKm) * 2.5));
+              return html`
+                <div key=${hosp.id} className="hosp-row">
+                  <div className="hosp-top">
                     <span>${hosp.name}</span>
-                    ${sosActive && activeEmergency?.assigned_hospital_id === hosp.id
-                      ? html`<span className="status-pill critical">INCOMING</span>`
-                      : html`<span className="status-pill green tabular-nums">${hosp.cardiac_beds + hosp.trauma_beds + hosp.maternity_beds} BEDS</span>`}
+                    <span className="status-pill cyan">24/7 ER</span>
                   </div>
-                  ${[
-                    ['Cardiac', 'cardiac_beds'],
-                    ['Trauma', 'trauma_beds'],
-                    ['Maternity', 'maternity_beds']
-                  ].map(([label, field]) => html`
-                    <div key=${field} className="bed-ctrl-row">
-                      <span>${label}</span>
-                      <div className="bed-btn-group">
-                        <button type="button" className="bed-btn" onClick=${() => adjustHospitalBed(hosp, field, -1)}>-</button>
-                        <span className="tabular-nums">${hosp[field]}</span>
-                        <button type="button" className="bed-btn" onClick=${() => adjustHospitalBed(hosp, field, 1)}>+</button>
-                      </div>
+                  <div className="hosp-bottom">
+                    <span className="display-eta" style=${{ fontSize: '18px' }}>${eta} min • ${distKm} km</span>
+                    <div style=${{ display: 'flex', gap: '6px' }}>
+                      <button
+                        type="button"
+                        className="btn-route"
+                        onClick=${() => {
+                          fetchOsrmRoute(
+                            [driverUnit?.lat || 18.5245, driverUnit?.lng || 73.8485],
+                            patientCoords,
+                            [hosp.lat, hosp.lng]
+                          );
+                          setShowHospitalsSheet(false);
+                        }}
+                      >
+                        Route
+                      </button>
+                      <button type="button" className="btn-call" onClick=${() => showToast(`Calling ${hosp.name}...`)}>
+                        Call
+                      </button>
                     </div>
-                  `)}
+                  </div>
                 </div>
-              `)}
-            </div>
-          </section>
+              `;
+            })}
+          </div>
         `}
-      </main>
+      `}
+
+      ${activeView === 'Ambulance Driver' && html`
+        <div style=${{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div>
+            <div className="section-title">Driver console</div>
+            <div className="section-sub">Pune EMS • ${driverUnit?.id}</div>
+          </div>
+
+          <div className="solid-card">
+            <div className="hosp-top">
+              <div>
+                <div>Broadcast live GPS</div>
+                <div className="section-sub" style=${{ marginBottom: 0 }}>
+                  ${isBroadcastingGps ? 'Online • Location shared with dispatch' : 'Go Online'}
+                </div>
+              </div>
+              <button
+                type="button"
+                className=${isBroadcastingGps ? 'btn-route' : 'btn-call'}
+                onClick=${() => setIsBroadcastingGps((v) => !v)}
+              >
+                ${isBroadcastingGps ? 'ON' : 'OFF'}
+              </button>
+            </div>
+          </div>
+
+          <div className="solid-card">
+            <div className="section-sub" style=${{ marginBottom: 0, fontWeight: 700 }}>LIVE TELEMETRY</div>
+            <div className="display-eta" style=${{ fontSize: '28px' }}>
+              ${isSimulatingDrive ? '42' : '00'} <span style=${{ fontSize: '14px', color: '#94A3B8' }}>km/h</span>
+            </div>
+            <div className="section-sub tabular-nums" style=${{ marginBottom: 0 }}>
+              ${driverUnit?.lat.toFixed(4)}° N • ${driverUnit?.lng.toFixed(4)}° E
+            </div>
+          </div>
+
+          <div className="solid-card">
+            ${sosActive && activeEmergency?.assigned_ambulance_id === driverUnit?.id ? html`
+              <div className="hosp-top">
+                <span className="status-pill red">INCOMING EMERGENCY</span>
+                <span className="status-pill amber">${activeEmergency.status}</span>
+              </div>
+              <div style=${{ fontSize: '18px', fontWeight: 800 }}>${activeEmergency.triage_type}</div>
+              <div className="section-sub tabular-nums" style=${{ marginBottom: 0 }}>
+                ${activeEmergency.patient_lat.toFixed(4)}, ${activeEmergency.patient_lng.toFixed(4)} → ${assignedHospital?.name || 'Hospital'}
+              </div>
+              <div className="display-eta" style=${{ fontSize: '22px' }}>${routeEtaMin} min</div>
+              <div style=${{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                <button type="button" className="btn-dark-solid" onClick=${resetSOS}>Decline</button>
+                <button type="button" className="btn-primary-solid" onClick=${acceptAndStartDrive}>Accept</button>
+              </div>
+              <div style=${{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                <button type="button" className="btn-dark-solid" onClick=${simulateLiveDrive}>
+                  ${isSimulatingDrive ? 'Driving...' : 'Simulate Drive'}
+                </button>
+                <button type="button" className="btn-danger-solid" onClick=${resetSOS}>Complete</button>
+              </div>
+            ` : html`
+              <div className="hosp-top">
+                <span>Active Unit: ${driverUnit?.id} (${driverUnit?.type})</span>
+                <span className="status-pill green">${driverUnit?.status}</span>
+              </div>
+              <div className="section-sub" style=${{ marginBottom: 0 }}>
+                Standby in Pune — no active emergency assigned.
+              </div>
+            `}
+          </div>
+        </div>
+      `}
+
+      ${activeView === 'Hospital Command' && html`
+        <div style=${{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div>
+            <div className="section-title">Hospital command</div>
+            <div className="section-sub">Pune Emergency Desk</div>
+          </div>
+
+          <div className="kpi-grid">
+            <div className="solid-card">
+              <div className="kpi-num">${sosActive ? '01' : '00'}</div>
+              <div className="section-sub" style=${{ marginBottom: 0 }}>Active Emergencies</div>
+            </div>
+            <div className="solid-card">
+              <div className="kpi-num">${ambulances.filter((a) => a.status === 'AVAILABLE').length}</div>
+              <div className="section-sub" style=${{ marginBottom: 0 }}>Available Units</div>
+            </div>
+          </div>
+
+          <div className="solid-card">
+            <div className="hosp-top">
+              <span>INCIDENT QUEUE</span>
+              <span className="section-sub" style=${{ marginBottom: 0 }}>${sosActive ? '1 active' : '0 active'}</span>
+            </div>
+            ${sosActive ? html`
+              <div className="hosp-row">
+                <div className="hosp-top">
+                  <span>${activeEmergency.triage_type}</span>
+                  <span className="display-eta">${routeEtaMin} min</span>
+                </div>
+                <div className="hosp-bottom">
+                  <span className="section-sub" style=${{ marginBottom: 0 }}>Unit: ${activeEmergency.assigned_ambulance_id}</span>
+                  <span className="status-pill red">CRITICAL</span>
+                </div>
+              </div>
+            ` : html`
+              <div className="section-sub" style=${{ marginBottom: 0 }}>No active emergencies in queue.</div>
+            `}
+          </div>
+
+          <div className="solid-card">
+            <div className="hosp-top">
+              <span>HOSPITALS (${allHospitals.length})</span>
+            </div>
+            ${allHospitals.slice(0, 4).map((hosp) => html`
+              <div key=${hosp.id} className="hosp-row">
+                <div className="hosp-top">
+                  <span>${hosp.name}</span>
+                  <span className="status-pill green">${hosp.cardiac_beds + hosp.trauma_beds + hosp.maternity_beds} BEDS</span>
+                </div>
+                ${[
+                  ['Cardiac', 'cardiac_beds'],
+                  ['Trauma', 'trauma_beds'],
+                  ['Maternity', 'maternity_beds']
+                ].map(([label, field]) => html`
+                  <div key=${field} className="bed-ctrl-row">
+                    <span>${label}</span>
+                    <div className="bed-btn-group">
+                      <button type="button" className="bed-btn" onClick=${() => adjustHospitalBed(hosp, field, -1)}>-</button>
+                      <span className="tabular-nums">${hosp[field]}</span>
+                      <button type="button" className="bed-btn" onClick=${() => adjustHospitalBed(hosp, field, 1)}>+</button>
+                    </div>
+                  </div>
+                `)}
+              </div>
+            `)}
+          </div>
+        </div>
+      `}
+
+      <nav className="bottom-nav glass-overlay" aria-label="Role Navigation">
+        ${[
+          ['Patient SOS', 'SOS'],
+          ['Ambulance Driver', 'Driver'],
+          ['Hospital Command', 'Command']
+        ].map(([view, label]) => html`
+          <button
+            key=${view}
+            type="button"
+            className=${`nav-tab ${activeView === view ? 'active' : ''}`}
+            onClick=${() => setActiveView(view)}
+          >
+            <span>${label}</span>
+          </button>
+        `)}
+      </nav>
     </div>
   `;
 }
