@@ -777,6 +777,77 @@ html, body, #root {
   pointer-events: none;
 }
 
+/* Mobile Responsive (@media max-width: 640px) */
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 8px;
+  }
+
+  .top-header {
+    padding: 10px;
+    border-radius: 14px;
+  }
+
+  .brand-row {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .brand-title {
+    font-size: 18px;
+    gap: 8px;
+  }
+
+  .brand-chopper {
+    width: 28px;
+    height: 28px;
+  }
+
+  .switcher-bar {
+    gap: 6px;
+  }
+
+  .switcher-btn {
+    min-height: 42px;
+    padding: 6px 4px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+
+  .bottom-dock {
+    gap: 8px;
+  }
+
+  .map-legend {
+    padding: 6px 10px;
+    font-size: 12px;
+    gap: 8px;
+  }
+
+  .panel-card {
+    padding: 14px 12px;
+    gap: 16px;
+    border-radius: 16px;
+    max-height: 58vh;
+    overflow-y: auto;
+  }
+
+  .sos-orb-btn {
+    width: 144px;
+    height: 144px;
+  }
+
+  .sos-orb-ring {
+    width: 160px;
+    height: 160px;
+  }
+
+  .sos-orb-label {
+    font-size: 14px;
+  }
+}
+
 /* Leaflet Dark Popup Override */
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
