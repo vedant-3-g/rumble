@@ -123,6 +123,15 @@ html, body, #root {
   filter: drop-shadow(0 0 10px rgba(244, 63, 94, 0.65));
 }
 
+.brand-chopper {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #F43F5E;
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.55);
+}
+
 .city-badge {
   font-size: 12px;
   font-weight: 700;

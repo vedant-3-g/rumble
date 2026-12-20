@@ -541,18 +541,7 @@ function App() {
       <header className="top-header obsidian-glass">
         <div className="brand-row">
           <div className="brand-title">
-            <span className="brand-cross-glow" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
-                <defs>
-                  <linearGradient id="crossGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#EF4444" />
-                    <stop offset="100%" stop-color="#F43F5E" />
-                  </linearGradient>
-                </defs>
-                <rect x="2" y="2" width="24" height="24" rx="7" fill="url(#crossGrad)" />
-                <path d="M12 7h4v5h5v4h-5v5h-4v-5H7v-4h5V7z" fill="#FFFFFF" />
-              </svg>
-            </span>
+            <img src="./chopper.jpg" alt="rumble aid Chopper mascot" className="brand-chopper" />
             <span>rumble aid</span>
           </div>
           <div className="header-actions">
