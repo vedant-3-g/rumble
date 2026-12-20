@@ -136,6 +136,7 @@ function App() {
   const holdTimerRef = useRef(null);
   const driveTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
+  const lastOverpassRef = useRef(0);
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -229,6 +230,9 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const now = Date.now();
+    if (now - lastOverpassRef.current < 60000) return;
+    lastOverpassRef.current = now;
     const [lat, lng] = patientCoords;
     const query = `[out:json][timeout:10];(node["amenity"="hospital"](around:5000,${lat},${lng});way["amenity"="hospital"](around:5000,${lat},${lng}););out center 15;`;
     fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`)
@@ -486,6 +490,8 @@ function App() {
     await supabase.from('ambulances').update({ status: nextStatus }).eq('id', ambId);
     setAmbulances((prev) => prev.map((a) => (a.id === ambId ? { ...a, status: nextStatus } : a)));
   };
+
+  const driverUnit = ambulances.find((a) => a.id === selectedDriverId) || ambulances[0];
 
   useEffect(() => {
     if (!isBroadcastingGps || !driverUnit?.id || !navigator.geolocation) return;
