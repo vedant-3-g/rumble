@@ -77,6 +77,36 @@ const DEMO_LOCATIONS = [
   { label: 'Hadapsar', coords: [18.5089, 73.9259] }
 ];
 
+function createHospitalIcon(label, isSelected = false) {
+  const halo = isSelected
+    ? '0 0 0 8px rgba(164, 236, 242, 0.28), 0 0 16px rgba(164, 236, 242, 0.45)'
+    : '0 0 0 4px rgba(164, 236, 242, 0.18)';
+  return L.divIcon({
+    className: 'custom-pin',
+    html: `<div style="width:56px;height:56px;display:flex;align-items:center;justify-content:center;" title="${label}">
+      <div style="
+        width:32px;
+        height:32px;
+        border-radius:9999px;
+        background:#17404A;
+        border:1px solid rgba(164, 236, 242, 0.9);
+        box-shadow:${halo}, 0 2px 8px rgba(0,0,0,0.65);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+      ">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A4ECF2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 6v12"/>
+          <path d="M6 12h12"/>
+          <rect x="3" y="3" width="18" height="18" rx="4"/>
+        </svg>
+      </div>
+    </div>`,
+    iconSize: [56, 56],
+    iconAnchor: [28, 28]
+  });
+}
+
 function createLiveAmbulanceIcon(label) {
   return L.divIcon({
     className: 'custom-pin',
@@ -611,7 +641,7 @@ function App() {
           <${Marker}
             key=${hosp.id}
             position=${[hosp.lat, hosp.lng]}
-            icon=${createPinIcon(hosp.isOsm ? '#38BDF8' : '#10B981', 'HOSP')}
+            icon=${createHospitalIcon(hosp.name, sosActive && assignedHospital?.id === hosp.id)}
           >
             <${Popup}>
               <strong>${hosp.name}</strong>${hosp.isOsm ? ' (OSM Nearby)' : ''}<br />
