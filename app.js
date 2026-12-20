@@ -688,7 +688,7 @@ function App() {
               [activeEmergency.patient_lat, activeEmergency.patient_lng],
               [assignedHospital.lat, assignedHospital.lng]
             ]}
-            pathOptions=${{ color: '#5EEAD4', weight: 3, dashArray: '6, 8', opacity: 0.9, className: 'route-glow' }}
+            pathOptions=${{ color: '#75D6DB', weight: 2.2, dashArray: '6, 8', opacity: 0.9, interactive: false, className: 'route-glow' }}
           />
         `}
       <//>
