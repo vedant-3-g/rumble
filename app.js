@@ -550,8 +550,8 @@ function App() {
         zoomControl=${false}
       >
         <${TileLayer}
-          attribution='&copy; OpenStreetMap contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; OpenStreetMap contributors &copy; CARTO'
+          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         />
 
         ${allHospitals.map((hosp) => html`
@@ -629,7 +629,7 @@ function App() {
               [activeEmergency.patient_lat, activeEmergency.patient_lng],
               [assignedHospital.lat, assignedHospital.lng]
             ]}
-            pathOptions=${{ color: '#06B6D4', weight: 4, dashArray: '10 6', className: 'route-glow' }}
+            pathOptions=${{ color: '#5EEAD4', weight: 4, dashArray: '10 6', className: 'route-glow' }}
           />
         `}
       <//>
@@ -919,6 +919,27 @@ function App() {
             ` : html`
               <div className="section-sub" style=${{ marginBottom: 0 }}>No active emergencies in queue.</div>
             `}
+          </div>
+
+          <div className="solid-card">
+            <div className="hosp-top">
+              <span>FLEET STATUS</span>
+              <span className="section-sub" style=${{ marginBottom: 0 }}>${ambulances.length} registered</span>
+            </div>
+            <div style=${{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+              <div>
+                <div className="kpi-num" style=${{ fontSize: '20px', color: '#22C55E' }}>${liveGpsIds.length}</div>
+                <div className="section-sub" style=${{ marginBottom: 0 }}>Live GPS</div>
+              </div>
+              <div>
+                <div className="kpi-num" style=${{ fontSize: '20px', color: '#F59E0B' }}>${ambulances.filter((a) => a.status === 'BUSY').length}</div>
+                <div className="section-sub" style=${{ marginBottom: 0 }}>Busy</div>
+              </div>
+              <div>
+                <div className="kpi-num" style=${{ fontSize: '20px' }}>${ambulances.filter((a) => a.status === 'AVAILABLE' && !liveGpsIds.includes(a.id)).length}</div>
+                <div className="section-sub" style=${{ marginBottom: 0 }}>Standby</div>
+              </div>
+            </div>
           </div>
 
           <div className="solid-card">
