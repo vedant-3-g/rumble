@@ -47,19 +47,23 @@ html, body, #root {
   z-index: 0;
 }
 
-/* CartoDB Dark Matter tiles already dark */
+.map-base-layer,
+.leaflet-container {
+  background-color: #0B1218;
+}
+
+.leaflet-tile-pane {
+  filter: brightness(1.15) contrast(1.08) hue-rotate(15deg) saturate(1.2);
+}
 
 .map-vignette {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 400;
   pointer-events: none;
-  background: radial-gradient(
-    circle at 50% 45%,
-    rgba(7, 13, 20, 0.05) 30%,
-    rgba(7, 13, 20, 0.55) 78%,
-    rgba(7, 13, 20, 0.88) 100%
-  );
+  background:
+    linear-gradient(to bottom, rgba(11, 18, 24, 0.75) 0%, transparent 18%),
+    linear-gradient(to top, rgba(11, 18, 24, 0.85) 0%, transparent 35%);
 }
 
 /* Selective Frosted Glass */

@@ -83,19 +83,15 @@ function createPinIcon(color, text, pulsing = false, ringClass = 'radar-ring') {
     className: 'custom-pin',
     html: `<div class="radar-marker">${ring}<div style="
       position:relative;
+      width:16px;
+      height:16px;
       background:${color};
-      color:#020617;
-      font-weight:800;
-      font-size:11px;
-      padding:4px 8px;
-      border-radius:999px;
+      border-radius:50%;
       border:2px solid #F8FAFC;
-      box-shadow:0 2px 10px rgba(0,0,0,0.7);
-      white-space:nowrap;
-      text-align:center;
-    ">${text}</div></div>`,
-    iconSize: [58, 28],
-    iconAnchor: [29, 14]
+      box-shadow:0 0 12px ${color}, 0 2px 8px rgba(0,0,0,0.75);
+    " title="${text}"></div></div>`,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12]
   });
 }
 
@@ -630,7 +626,7 @@ function App() {
               [activeEmergency.patient_lat, activeEmergency.patient_lng],
               [assignedHospital.lat, assignedHospital.lng]
             ]}
-            pathOptions=${{ color: '#5EEAD4', weight: 4, dashArray: '10 6', className: 'route-glow' }}
+            pathOptions=${{ color: '#5EEAD4', weight: 3, dashArray: '6, 8', opacity: 0.9, className: 'route-glow' }}
           />
         `}
       <//>
