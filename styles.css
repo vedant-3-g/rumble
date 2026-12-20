@@ -207,15 +207,53 @@ html, body, #root {
 .dot-amber { background-color: var(--standby-amber); }
 .dot-red { background-color: var(--emergency-red); }
 
+.sos-hold-wrap {
+  position: relative;
+  width: 142px;
+  height: 142px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.sos-pulse-ring {
+  position: absolute;
+  width: 146px;
+  height: 146px;
+  border-radius: 9999px;
+  border: 1.3px solid rgba(255, 93, 92, 0.57);
+  box-shadow: 0 0 8px 1px rgba(255, 72, 72, 0.39);
+  pointer-events: none;
+}
+
+.sos-hold-track {
+  position: absolute;
+  width: 138px;
+  height: 138px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 119, 119, 0.31);
+  pointer-events: none;
+}
+
+.sos-orb-ring {
+  position: absolute;
+  width: 138px;
+  height: 138px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
 .sos-orb-btn {
   position: relative;
   width: 120px;
   height: 120px;
-  border-radius: 50%;
-  border: none;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 152, 145, 0.52);
   cursor: pointer;
-  background: radial-gradient(circle at 35% 30%, #F87171 0%, #EF4444 55%, #B91C1C 100%);
-  color: #FFFFFF;
+  background: linear-gradient(180deg, #FF6663 0%, #F95150 24%, #EF4444 60%, #D6383F 100%);
+  color: #0A1419;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -224,10 +262,9 @@ html, body, #root {
   user-select: none;
   touch-action: none;
   box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.45),
-    0 0 0 10px rgba(11, 18, 24, 0.55),
-    0 0 32px rgba(239, 68, 68, 0.55),
-    0 12px 24px rgba(0, 0, 0, 0.6);
+    0 5px 9px rgba(8, 12, 16, 0.75),
+    inset 0 -3px 5px rgba(124, 21, 30, 0.55),
+    inset 0 1px 1.5px rgba(255, 227, 217, 0.36);
   transition: transform 0.15s ease;
 }
 
@@ -236,19 +273,31 @@ html, body, #root {
   transform: scale(0.95);
 }
 
-.sos-orb-ring {
+.sos-inner-rim {
   position: absolute;
-  inset: -8px;
-  width: 136px;
-  height: 136px;
-  transform: rotate(-90deg);
+  width: 112px;
+  height: 112px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 227, 217, 0.22);
   pointer-events: none;
 }
 
-.sos-orb-label {
-  font-size: 13px;
+.sos-hold-for {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 10px;
   font-weight: 800;
-  line-height: 1.2;
+  letter-spacing: 1.4px;
+  line-height: 1.1;
+  color: #0A1419;
+}
+
+.sos-main-text {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1.05px;
+  line-height: 1;
+  color: #0A1419;
 }
 
 .hold-hint {

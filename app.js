@@ -693,30 +693,42 @@ function App() {
               `)}
             </div>
 
-            <button
-              type="button"
-              className=${`sos-orb-btn ${isHolding ? 'holding' : ''}`}
-              onPointerDown=${startHold}
-              onPointerUp=${cancelHold}
-              onPointerLeave=${cancelHold}
-              onPointerCancel=${cancelHold}
-            >
-              <svg className="sos-orb-ring" viewBox="0 0 142 142">
-                <circle cx="71" cy="71" r="65" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5" />
+            <div className="sos-hold-wrap">
+              <div className="sos-pulse-ring" aria-hidden="true"></div>
+              <div className="sos-hold-track" aria-hidden="true"></div>
+              <svg className="sos-orb-ring" viewBox="0 0 138 138" aria-hidden="true">
+                <defs>
+                  <linearGradient id="sosArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#FF7777" />
+                    <stop offset="100%" stop-color="#FFAAAA" />
+                  </linearGradient>
+                </defs>
+                <circle cx="69" cy="69" r="65" fill="none" stroke="rgba(255, 119, 119, 0.31)" stroke-width="4" />
                 <circle
-                  cx="71"
-                  cy="71"
+                  cx="69"
+                  cy="69"
                   r="65"
                   fill="none"
-                  stroke="#FFFFFF"
-                  stroke-width="5"
+                  stroke="url(#sosArcGrad)"
+                  stroke-width="4"
                   stroke-linecap="round"
                   stroke-dasharray=${2 * Math.PI * 65}
                   stroke-dashoffset=${2 * Math.PI * 65 * (1 - holdProgress / 100)}
                 />
               </svg>
-              <span className="sos-orb-label">HOLD FOR<br />SOS</span>
-            </button>
+              <button
+                type="button"
+                className=${`sos-orb-btn ${isHolding ? 'holding' : ''}`}
+                onPointerDown=${startHold}
+                onPointerUp=${cancelHold}
+                onPointerLeave=${cancelHold}
+                onPointerCancel=${cancelHold}
+              >
+                <span className="sos-inner-rim" aria-hidden="true"></span>
+                <span className="sos-hold-for">HOLD FOR</span>
+                <span className="sos-main-text">SOS</span>
+              </button>
+            </div>
             <span className="hold-hint">HOLD 2s</span>
           ` : html`
             <div className="solid-card" style=${{ width: '100%' }}>
