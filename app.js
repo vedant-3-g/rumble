@@ -77,6 +77,22 @@ const DEMO_LOCATIONS = [
   { label: 'Hadapsar', coords: [18.5089, 73.9259] }
 ];
 
+function createUserLocationIcon(isSimulatedPin) {
+  const label = isSimulatedPin ? 'Drag Pin' : 'You are here';
+  return L.divIcon({
+    className: 'custom-pin',
+    html: `<div style="position:relative;display:flex;flex-direction:column;align-items:center;">
+      <div style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;">
+        <div style="position:absolute;width:44px;height:44px;border-radius:9999px;background:rgba(164,236,242,0.16);"></div>
+        <div style="position:relative;width:16px;height:16px;border-radius:9999px;background:#75D6DB;border:2px solid rgba(245,248,250,0.95);box-shadow:0 0 10px rgba(117,214,219,0.7);"></div>
+      </div>
+      <div style="margin-top:2px;padding:3px 8px;border-radius:9999px;background:rgba(162,184,197,0.12);border:1px solid rgba(255,255,255,0.2);backdrop-filter:blur(12px);color:#F5F8FA;font-size:10px;font-weight:700;white-space:nowrap;">${label}</div>
+    </div>`,
+    iconSize: [88, 66],
+    iconAnchor: [44, 22]
+  });
+}
+
 function createHospitalIcon(label, isSelected = false) {
   const halo = isSelected
     ? '0 0 0 8px rgba(164, 236, 242, 0.28), 0 0 16px rgba(164, 236, 242, 0.45)'
@@ -690,7 +706,7 @@ function App() {
                 setLocationLabel('Patient Pin (Custom)');
               }
             }}
-            icon=${createPinIcon('#38BDF8', isSimulatedPin ? 'DRAG PIN' : 'YOU', true, 'user-radar-ring')}
+            icon=${createUserLocationIcon(isSimulatedPin)}
           >
             <${Popup}>
               <strong>${isSimulatedPin ? 'Patient Pin (Drag to Move)' : 'Your Location'}</strong><br />
@@ -718,7 +734,15 @@ function App() {
               [activeEmergency.patient_lat, activeEmergency.patient_lng],
               [assignedHospital.lat, assignedHospital.lng]
             ]}
-            pathOptions=${{ color: '#75D6DB', weight: 2.2, dashArray: '6, 8', opacity: 0.9, interactive: false, className: 'route-glow' }}
+            pathOptions=${{ color: '#102327', weight: 7, opacity: 0.95, interactive: false }}
+          />
+          <${Polyline}
+            positions=${routeCoords || [
+              [assignedAmbulance.lat, assignedAmbulance.lng],
+              [activeEmergency.patient_lat, activeEmergency.patient_lng],
+              [assignedHospital.lat, assignedHospital.lng]
+            ]}
+            pathOptions=${{ color: '#75D6DB', weight: 2.2, dashArray: '6, 8', opacity: 0.95, interactive: false, className: 'route-glow' }}
           />
         `}
       <//>
@@ -732,14 +756,18 @@ function App() {
     <div className="app-shell">
       <header className="top-bar">
         <div className="brand-title">
-          <img src="./chopper.jpg" alt="RumbleAid" className="brand-chopper" />
+          <div className="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A4ECF2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+          </div>
           <span>RumbleAid</span>
         </div>
         <div className="header-right">
-          <button type="button" className="reset-demo-btn glass-overlay" onClick=${resetDemoData}>
+          <button type="button" className="reset-demo-btn hud-glass" onClick=${resetDemoData}>
             Reset Demo
           </button>
-          <span className="pill-status glass-overlay">
+          <span className="pill-status hud-glass">
             <span className="dot dot-green"></span>
             ${activeView === 'Patient SOS' ? 'GPS LIVE' : activeView === 'Ambulance Driver' ? (driverUnit?.id || 'ALS-01') : 'CONNECTED'}
           </span>
@@ -749,18 +777,36 @@ function App() {
       ${activeView === 'Patient SOS' && html`
         <button
           type="button"
-          className="nearby-trigger glass-overlay"
+          className="nearby-trigger hud-glass"
           onClick=${() => setShowHospitalsSheet((v) => !v)}
         >
           <span>Nearby Hospitals (Live) • ${allHospitals.length}</span>
           <span>${showHospitalsSheet ? '▾' : '›'}</span>
         </button>
 
+        <div className="amb-callout hud-glass">
+          <span className="dot dot-green"></span>
+          <span className="amb-callout-eta">${routeEtaMin} min • 1.2 km</span>
+          <span className="amb-callout-unit">${driverUnit?.id || 'ALS-01'}</span>
+        </div>
+
         <div className="sos-stage">
-          <div className="map-legend glass-overlay">
-            <span className="legend-item"><span className="dot dot-green"></span> Live GPS</span>
-            <span className="legend-item"><span className="dot dot-amber"></span> Standby</span>
-            <span className="legend-item"><span className="dot dot-red"></span> SOS</span>
+          <div className="hud-row-between">
+            <div className="map-legend hud-glass">
+              <span className="legend-item"><span className="dot dot-green"></span> Live GPS</span>
+              <span className="legend-item"><span className="dot dot-amber"></span> Standby</span>
+            </div>
+            <button
+              type="button"
+              className="recenter-btn hud-glass"
+              aria-label="Recenter map"
+              onClick=${() => showToast('Map centered on your location')}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F8FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+              </svg>
+            </button>
           </div>
 
           ${!sosActive ? html`
