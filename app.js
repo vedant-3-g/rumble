@@ -7,9 +7,18 @@ import { createClient } from '@supabase/supabase-js';
 
 const html = htm.bind(React.createElement);
 
-const SUPABASE_URL = 'https://trgqrxnrsfnksyogurkk.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_wQkfEgK4VvyCkcekvdyCgQ_n-gFKBmO';
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL =
+  (typeof window !== 'undefined' && window.ENV?.VITE_SUPABASE_URL) ||
+  'https://trgqrxnrsfnksyogurkk.supabase.co';
+const SUPABASE_KEY =
+  (typeof window !== 'undefined' && window.ENV?.VITE_SUPABASE_ANON_KEY) ||
+  'sb_publishable_wQkfEgK4VvyCkcekvdyCgQ_n-gFKBmO';
+
+const hasValidSupabaseConfig =
+  Boolean(SUPABASE_URL && SUPABASE_URL.startsWith('http')) &&
+  Boolean(SUPABASE_KEY && SUPABASE_KEY.length > 10);
+
+const supabase = hasValidSupabaseConfig ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 const PUNE_CENTER = [18.5204, 73.8567];
 
@@ -105,6 +114,9 @@ function App() {
   const [holdProgress, setHoldProgress] = useState(0);
   const [isHolding, setIsHolding] = useState(false);
   const [dbConnected, setDbConnected] = useState(false);
+  const [supabaseWarning, setSupabaseWarning] = useState(
+    hasValidSupabaseConfig ? null : 'Supabase env vars missing/invalid — running in local demo mode'
+  );
   const [isSimulatingDrive, setIsSimulatingDrive] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
   const [goldenSec, setGoldenSec] = useState(0);
@@ -121,6 +133,7 @@ function App() {
   };
 
   const loadFromSupabase = async () => {
+    if (!supabase) return;
     const [{ data: ambData, error: ambErr }, { data: hospData, error: hospErr }, { data: emgData }] =
       await Promise.all([
         supabase.from('ambulances').select('*').order('id'),
@@ -132,6 +145,12 @@ function App() {
           .order('created_at', { ascending: false })
           .limit(1)
       ]);
+
+    if (ambErr?.status === 401 || hospErr?.status === 401) {
+      setSupabaseWarning('Supabase 401 Unauthorized — check VITE_SUPABASE_ANON_KEY');
+      setDbConnected(false);
+      return;
+    }
 
     if (!ambErr && ambData && ambData.length > 0) {
       setAmbulances(ambData);
@@ -174,6 +193,8 @@ function App() {
     }
 
     loadFromSupabase();
+
+    if (!supabase) return;
 
     const channel = supabase
       .channel('rumble-aid-realtime')
@@ -513,6 +534,7 @@ function App() {
 
     <div className="map-vignette" aria-hidden="true"></div>
 
+    ${supabaseWarning && html`<div className="toast-banner" role="alert">${supabaseWarning}</div>`}
     ${toastMsg && html`<div className="toast-banner" role="status">${toastMsg}</div>`}
 
     <div className="app-shell">
@@ -770,26 +792,6 @@ function App() {
               <span>Hospital Command</span>
               <span className="status-pill green">${hospitals.length} HOSPITALS ONLINE</span>
             </div>
-
-            ${!sosActive && html`
-          <${Marker}
-            position=${patientCoords}
-            draggable=${isSimulatedPin}
-            eventHandlers=${{
-              dragend: (e) => {
-                const { lat, lng } = e.target.getLatLng();
-                setPatientCoords([lat, lng]);
-                setLocationLabel('Patient Pin (Custom)');
-              }
-            }}
-            icon=${createPinIcon('#38BDF8', isSimulatedPin ? 'DRAG PIN' : 'YOU', true, 'user-radar-ring')}
-          >
-            <${Popup}>
-              <strong>${isSimulatedPin ? 'Patient Pin (Drag to Move)' : 'Your Location'}</strong><br />
-              ${patientCoords[0].toFixed(4)}, ${patientCoords[1].toFixed(4)}
-            <//>
-          <//>
-        `}
 
         ${sosActive && html`
               <div className="bento-tile">
