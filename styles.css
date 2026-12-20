@@ -584,29 +584,6 @@ html, body, #root {
   }
 }
 
-/* Bystander Toggle & Location Controls */
-.bystander-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(15, 23, 42, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.bystander-toggle input {
-  width: 20px;
-  height: 20px;
-  accent-color: #EF4444;
-  cursor: pointer;
-}
-
 .sim-row {
   display: flex;
   align-items: center;

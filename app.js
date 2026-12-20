@@ -631,15 +631,6 @@ function App() {
             </div>
 
             ${!sheetCollapsed && (!sosActive ? html`
-              <label className="bystander-toggle">
-                <span>I am a Bystander / Reporting for someone else</span>
-                <input
-                  type="checkbox"
-                  checked=${isBystander}
-                  onChange=${(e) => setIsBystander(e.target.checked)}
-                />
-              </label>
-
               <div className="sim-row">
                 <span className="item-sub tabular-nums">
                   Loc: ${locationLabel} (${patientCoords[0].toFixed(4)}, ${patientCoords[1].toFixed(4)})
