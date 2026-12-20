@@ -548,7 +548,6 @@ function App() {
             <button type="button" className="reset-demo-btn" onClick=${resetDemoData}>
               Reset Demo Data
             </button>
-            <span className="city-badge">${dbConnected ? 'PUNE • SUPABASE LIVE' : 'PUNE • LIVE'}</span>
           </div>
         </div>
 
