@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MapContainer, TileLayer, Marker, Popup, Polyline } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, Pane } from 'react-leaflet';
 import L from 'leaflet';
 import htm from 'htm';
 import { createClient } from '@supabase/supabase-js';
@@ -548,8 +548,16 @@ function App() {
         <${TileLayer}
           attribution='&copy; OpenStreetMap contributors, &copy; CARTO'
           maxZoom=${19}
-          url="https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
+          url="https://basemaps.cartocdn.com/rastertiles/dark_nolabels/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
         />
+
+        <${Pane} name="labelsPane" style=${{ zIndex: 350, pointerEvents: 'none' }}>
+          <${TileLayer}
+            maxZoom=${19}
+            pane="labelsPane"
+            url="https://basemaps.cartocdn.com/rastertiles/dark_only_labels/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
+          />
+        <//>
 
         ${allHospitals.map((hosp) => html`
           <${Marker}
