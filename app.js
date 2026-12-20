@@ -550,8 +550,9 @@ function App() {
         zoomControl=${false}
       >
         <${TileLayer}
-          attribution='&copy; OpenStreetMap contributors &copy; CARTO'
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          attribution='&copy; OpenStreetMap contributors, &copy; CARTO'
+          maxZoom=${19}
+          url="https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
         />
 
         ${allHospitals.map((hosp) => html`
