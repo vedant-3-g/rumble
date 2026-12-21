@@ -1028,16 +1028,19 @@ html, body, #root {
 }
 
 .unit-truck-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  color: #22C55E;
+  color: #A4ECF2;
 }
 
-.unit-truck-icon svg,
-.unit-truck-icon path {
-  stroke: currentColor;
-  stroke-width: 1.35;
+.unit-truck-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
 }
 
 .leaflet-popup-content-wrapper,
