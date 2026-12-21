@@ -649,7 +649,7 @@ function App() {
           <${Marker}
             key=${hosp.id}
             position=${[hosp.lat, hosp.lng]}
-            icon=${createPillPinIcon('#10B981', '#FFFFFF', 'HOSP')}
+            icon=${createPillPinIcon('#14242C', '#A4ECF2', 'HOSP')}
           >
             <${Popup}>
               <strong>${hosp.name}</strong>${hosp.isOsm ? ' (OSM Nearby)' : ''}<br />
@@ -661,10 +661,10 @@ function App() {
         ${ambulances.map((amb) => {
           const isLive = liveGpsIds.includes(amb.id);
           const icon = amb.status !== 'AVAILABLE'
-            ? createPillPinIcon('#F44B5E', '#FFFFFF', amb.id, true, 'radar-ring')
+            ? createPillPinIcon('#38252C', '#FF8888', amb.id, true, 'radar-ring')
             : isLive
             ? createLiveAmbulanceIcon(amb.id)
-            : createPillPinIcon('#F59E0B', '#0B1015', amb.id);
+            : createPillPinIcon('#1C2128', '#F5F8FA', amb.id);
           return html`
           <${Marker}
             key=${amb.id}

@@ -54,7 +54,7 @@ html, body, #root {
 }
 
 .leaflet-tile-pane {
-  filter: none;
+  filter: contrast(1.06) saturate(1.15);
   opacity: 1;
 }
 
@@ -379,10 +379,8 @@ html, body, #root {
 
 /* Solid High-Contrast Cards */
 .solid-card {
-  background: rgba(20, 25, 34, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #16242C;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
   padding: 14px;
   display: flex;
@@ -472,10 +470,8 @@ html, body, #root {
 }
 
 .hosp-row {
-  background: rgba(20, 25, 34, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #16242C;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 15px;
   padding: 12px 13px;
   min-height: 90px;
@@ -504,16 +500,16 @@ html, body, #root {
 }
 
 .er-pill {
-  background: #10B981;
+  background: #223B45;
   border: none;
   border-radius: 5px;
-  padding: 3px 7px;
+  padding: 3px 6px;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 9px;
   line-height: 12px;
   letter-spacing: 0.15px;
-  font-weight: 800;
-  color: #FFFFFF;
+  font-weight: 700;
+  color: #A4ECF2;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -552,9 +548,9 @@ html, body, #root {
 .btn-call {
   min-width: 52px;
   height: 44px;
-  background: #222933;
-  color: #F8FAFC;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #22333D;
+  color: #F5F8FA;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
   padding: 0 10px;
   font-family: 'Inter', system-ui, sans-serif;
@@ -898,9 +894,9 @@ html, body, #root {
   text-transform: uppercase;
 }
 
-.status-pill.green { background: #10B981; color: #FFFFFF; }
-.status-pill.red { background: #F44B5E; color: #FFFFFF; }
-.status-pill.amber { background: #F59E0B; color: #0B1015; }
+.status-pill.green { background: #14242C; color: #A4ECF2; border: 1px solid #3F5962; }
+.status-pill.red { background: #38252C; color: #FF8888; border: 1px solid #733F46; }
+.status-pill.amber { background: #1C2128; color: #AEBBC4; border: 1px solid rgba(255, 255, 255, 0.14); }
 .status-pill.cyan { background: rgba(103, 232, 249, 0.18); color: var(--accent-cyan); }
 
 /* Bottom Navigation Bar */
