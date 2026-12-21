@@ -108,11 +108,11 @@ html, body, #root {
 }
 
 .hud-glass {
-  background: rgba(162, 184, 197, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 12px 32px rgba(10, 20, 25, 0.22);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(10, 18, 26, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .brand-title {
@@ -288,9 +288,15 @@ html, body, #root {
   width: 146px;
   height: 146px;
   border-radius: 9999px;
-  border: 1.3px solid rgba(255, 93, 92, 0.57);
-  box-shadow: 0 0 8px 1px rgba(255, 72, 72, 0.39);
+  border: 1.5px solid rgba(239, 68, 68, 0.65);
+  box-shadow: 0 0 18px 2px rgba(239, 68, 68, 0.45);
+  animation: sosBreath 2.4s ease-in-out infinite;
   pointer-events: none;
+}
+
+@keyframes sosBreath {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.06); opacity: 0.45; }
 }
 
 .sos-hold-track {
@@ -602,10 +608,11 @@ html, body, #root {
 }
 
 .triage-card {
-  background: rgba(18, 28, 36, 0.90);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(10, 18, 26, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.35);
   border-radius: 12px;
   padding: 8px 6px;
   color: var(--text-primary);
@@ -616,11 +623,13 @@ html, body, #root {
   flex-direction: column;
   justify-content: center;
   gap: 2px;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .triage-card.selected {
-  border-color: var(--emergency-red);
-  background: rgba(239, 68, 68, 0.16);
+  border-color: #EF4444;
+  background: rgba(38, 16, 22, 0.92);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .triage-title {
@@ -908,10 +917,11 @@ html, body, #root {
   grid-template-columns: repeat(3, 1fr);
   gap: 0;
   padding: 5px;
-  background: rgba(162, 184, 197, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(10, 18, 26, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   z-index: 1000;
 }
 
