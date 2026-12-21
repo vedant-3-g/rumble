@@ -1037,7 +1037,17 @@ function App() {
               </div>
             ` : html`
               <div className="hosp-top">
-                <span>Active Unit: ${driverUnit?.id} (${driverUnit?.type})</span>
+                <span style=${{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <span className="unit-truck-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M10 17h4V5H2v12h3" />
+                      <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1" />
+                      <circle cx="7.5" cy="17.5" r="2.5" />
+                      <circle cx="17.5" cy="17.5" r="2.5" />
+                    </svg>
+                  </span>
+                  <span>Active Unit: ${driverUnit?.id} (${driverUnit?.type})</span>
+                </span>
                 <span className="status-pill green">${driverUnit?.status}</span>
               </div>
               <div className="section-sub" style=${{ marginBottom: 0 }}>
