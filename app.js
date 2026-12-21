@@ -642,14 +642,14 @@ function App() {
         <${TileLayer}
           attribution='&copy; OpenStreetMap contributors, &copy; CARTO'
           maxZoom=${19}
-          url="https://basemaps.cartocdn.com/rastertiles/dark_nolabels/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
+          url="https://basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
         />
 
         <${Pane} name="labelsPane" style=${{ zIndex: 350, pointerEvents: 'none' }}>
           <${TileLayer}
             maxZoom=${19}
             pane="labelsPane"
-            url="https://basemaps.cartocdn.com/rastertiles/dark_only_labels/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
+            url="https://basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
           />
         <//>
 
@@ -734,7 +734,7 @@ function App() {
               [activeEmergency.patient_lat, activeEmergency.patient_lng],
               [assignedHospital.lat, assignedHospital.lng]
             ]}
-            pathOptions=${{ color: '#102327', weight: 7, opacity: 0.95, interactive: false }}
+            pathOptions=${{ color: '#0A1419', weight: 7, opacity: 0.95, interactive: false }}
           />
           <${Polyline}
             positions=${routeCoords || [
@@ -742,7 +742,7 @@ function App() {
               [activeEmergency.patient_lat, activeEmergency.patient_lng],
               [assignedHospital.lat, assignedHospital.lng]
             ]}
-            pathOptions=${{ color: '#75D6DB', weight: 2.2, dashArray: '6, 8', opacity: 0.95, interactive: false, className: 'route-glow' }}
+            pathOptions=${{ color: '#0E7490', weight: 2.5, dashArray: '6, 8', opacity: 0.95, interactive: false, className: 'route-glow' }}
           />
         `}
       <//>
