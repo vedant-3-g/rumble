@@ -84,7 +84,7 @@ function createUserLocationIcon(isSimulatedPin) {
     html: `<div style="position:relative;display:flex;flex-direction:column;align-items:center;">
       <div style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;">
         <div style="position:absolute;width:44px;height:44px;border-radius:9999px;background:rgba(164,236,242,0.16);"></div>
-        <div style="position:relative;width:16px;height:16px;border-radius:9999px;background:#75D6DB;border:2px solid rgba(245,248,250,0.95);box-shadow:0 0 10px rgba(117,214,219,0.7);"></div>
+        <div style="position:relative;width:16px;height:16px;border-radius:9999px;background:#60A5FA;border:2px solid rgba(245,248,250,0.95);box-shadow:0 0 12px rgba(96,165,250,0.85);"></div>
       </div>
       <div style="margin-top:2px;padding:3px 8px;border-radius:9999px;background:rgba(162,184,197,0.12);border:1px solid rgba(255,255,255,0.2);backdrop-filter:blur(12px);color:#F5F8FA;font-size:10px;font-weight:700;white-space:nowrap;">${label}</div>
     </div>`,
@@ -104,14 +104,14 @@ function createHospitalIcon(label, isSelected = false) {
         width:32px;
         height:32px;
         border-radius:9999px;
-        background:#17404A;
-        border:1px solid rgba(164, 236, 242, 0.9);
+        background:#0D2922;
+        border:1px solid rgba(52, 211, 153, 0.9);
         box-shadow:${halo}, 0 2px 8px rgba(0,0,0,0.65);
         display:flex;
         align-items:center;
         justify-content:center;
       ">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A4ECF2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 6v12"/>
           <path d="M6 12h12"/>
           <rect x="3" y="3" width="18" height="18" rx="4"/>
@@ -127,10 +127,10 @@ function createLiveAmbulanceIcon(label) {
   return L.divIcon({
     className: 'custom-pin',
     html: `<div style="position:relative;width:56px;height:56px;display:flex;align-items:center;justify-content:center;" title="${label}">
-      <div class="live-gps-ring" style="width:56px;height:56px;border:none;background:rgba(34,197,94,0.1);"></div>
-      <div style="position:absolute;width:44px;height:44px;border-radius:9999px;background:rgba(34,197,94,0.2);"></div>
-      <div style="position:relative;width:32px;height:32px;border-radius:9999px;background:#164833;border:1px solid rgba(34,197,94,0.9);display:flex;align-items:center;justify-content:center;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <div class="live-gps-ring" style="width:56px;height:56px;border:none;background:rgba(34,211,238,0.12);"></div>
+      <div style="position:absolute;width:44px;height:44px;border-radius:9999px;background:rgba(34,211,238,0.22);"></div>
+      <div style="position:relative;width:32px;height:32px;border-radius:9999px;background:#0E2329;border:1px solid rgba(34,211,238,0.9);display:flex;align-items:center;justify-content:center;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M10 17h4V5H2v12h3"/>
           <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/>
           <path d="M14 17h1"/>
@@ -734,7 +734,7 @@ function App() {
               [activeEmergency.patient_lat, activeEmergency.patient_lng],
               [assignedHospital.lat, assignedHospital.lng]
             ]}
-            pathOptions=${{ color: '#102327', weight: 7, opacity: 0.95, interactive: false }}
+            pathOptions=${{ color: '#0E2329', weight: 7, opacity: 0.95, interactive: false }}
           />
           <${Polyline}
             positions=${routeCoords || [
@@ -742,7 +742,7 @@ function App() {
               [activeEmergency.patient_lat, activeEmergency.patient_lng],
               [assignedHospital.lat, assignedHospital.lng]
             ]}
-            pathOptions=${{ color: '#75D6DB', weight: 2.2, dashArray: '6, 8', opacity: 0.95, interactive: false, className: 'route-glow' }}
+            pathOptions=${{ color: '#22D3EE', weight: 2.5, dashArray: '6, 8', opacity: 0.95, interactive: false, className: 'route-glow' }}
           />
         `}
       <//>
