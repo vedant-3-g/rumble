@@ -93,33 +93,25 @@ function createUserLocationIcon(isSimulatedPin) {
   });
 }
 
-function createHospitalIcon(label, isSelected = false) {
-  const halo = isSelected
-    ? '0 0 0 8px rgba(164, 236, 242, 0.28), 0 0 16px rgba(164, 236, 242, 0.45)'
-    : '0 0 0 4px rgba(164, 236, 242, 0.18)';
+function createPillPinIcon(bg, fg, text, pulsing = false, ringClass = 'radar-ring') {
+  const ring = pulsing ? `<div class="${ringClass}"></div>` : '';
   return L.divIcon({
     className: 'custom-pin',
-    html: `<div style="width:56px;height:56px;display:flex;align-items:center;justify-content:center;" title="${label}">
-      <div style="
-        width:32px;
-        height:32px;
-        border-radius:9999px;
-        background:#0D2922;
-        border:1px solid rgba(52, 211, 153, 0.9);
-        box-shadow:${halo}, 0 2px 8px rgba(0,0,0,0.65);
-        display:flex;
-        align-items:center;
-        justify-content:center;
-      ">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 6v12"/>
-          <path d="M6 12h12"/>
-          <rect x="3" y="3" width="18" height="18" rx="4"/>
-        </svg>
-      </div>
-    </div>`,
-    iconSize: [56, 56],
-    iconAnchor: [28, 28]
+    html: `<div class="radar-marker">${ring}<div style="
+      position:relative;
+      background:${bg};
+      color:${fg};
+      font-weight:800;
+      font-size:10px;
+      padding:4px 8px;
+      border-radius:9999px;
+      border:1.5px solid rgba(255,255,255,0.85);
+      box-shadow:0 2px 10px rgba(0,0,0,0.7);
+      white-space:nowrap;
+      text-align:center;
+    ">${text}</div></div>`,
+    iconSize: [56, 26],
+    iconAnchor: [28, 13]
   });
 }
 
@@ -657,7 +649,7 @@ function App() {
           <${Marker}
             key=${hosp.id}
             position=${[hosp.lat, hosp.lng]}
-            icon=${createHospitalIcon(hosp.name, sosActive && assignedHospital?.id === hosp.id)}
+            icon=${createPillPinIcon('#10B981', '#FFFFFF', 'HOSP')}
           >
             <${Popup}>
               <strong>${hosp.name}</strong>${hosp.isOsm ? ' (OSM Nearby)' : ''}<br />
@@ -668,19 +660,11 @@ function App() {
 
         ${ambulances.map((amb) => {
           const isLive = liveGpsIds.includes(amb.id);
-          const isStandby = amb.status === 'AVAILABLE' && !isLive;
-          const pinColor = amb.status !== 'AVAILABLE' ? '#EF4444' : (isLive ? '#10B981' : '#F59E0B');
-          const ringClass = isLive ? 'live-gps-ring' : 'radar-ring';
-          const icon = isStandby
-            ? createStandbyAmbulanceIcon(amb.id)
-            : isLive && amb.status === 'AVAILABLE'
+          const icon = amb.status !== 'AVAILABLE'
+            ? createPillPinIcon('#F44B5E', '#FFFFFF', amb.id, true, 'radar-ring')
+            : isLive
             ? createLiveAmbulanceIcon(amb.id)
-            : createPinIcon(
-                pinColor,
-                isLive ? `${amb.id} LIVE` : amb.id,
-                amb.status !== 'AVAILABLE' || isLive,
-                ringClass
-              );
+            : createPillPinIcon('#F59E0B', '#0B1015', amb.id);
           return html`
           <${Marker}
             key=${amb.id}
