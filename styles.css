@@ -53,12 +53,12 @@ html, body, #root {
 }
 
 .leaflet-tile-pane {
-  filter: brightness(0.95) contrast(1.05) saturate(0.85) hue-rotate(18deg) sepia(0.12);
-  opacity: 0.78;
+  filter: brightness(1.35) contrast(1.08);
+  opacity: 1;
 }
 
 .leaflet-labelsPane-pane {
-  filter: brightness(1.8) contrast(1.2);
+  filter: brightness(1.25) contrast(1.15);
   opacity: 1;
 }
 
@@ -67,7 +67,7 @@ html, body, #root {
   inset: 0;
   z-index: 380;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(9, 18, 22, 0.98) 0%, rgba(9, 18, 22, 0.12) 24%, rgba(9, 18, 22, 0) 58%, #091216 100%);
+  background: linear-gradient(180deg, rgba(9, 18, 22, 0.62) 0%, rgba(9, 18, 22, 0.08) 24%, rgba(9, 18, 22, 0) 58%, rgba(9, 18, 22, 0.88) 100%);
 }
 
 /* Selective Frosted Glass */
