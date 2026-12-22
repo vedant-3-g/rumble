@@ -632,10 +632,18 @@ function App() {
         zoomControl=${false}
       >
         <${TileLayer}
-          attribution='&copy; Google Maps'
-          maxZoom=${20}
-          url="https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
+          attribution='&copy; OpenStreetMap contributors, &copy; CARTO'
+          maxZoom=${19}
+          url="https://basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
         />
+
+        <${Pane} name="labelsPane" style=${{ zIndex: 350, pointerEvents: 'none' }}>
+          <${TileLayer}
+            maxZoom=${19}
+            pane="labelsPane"
+            url="https://basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
+          />
+        <//>
 
         ${allHospitals.map((hosp) => html`
           <${Marker}
