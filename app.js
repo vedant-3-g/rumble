@@ -46,10 +46,15 @@ function VectorBaseLayer() {
               next.paint = {
                 ...(next.paint || {}),
                 'fill-color': MAP_COLORS.building,
-                'fill-opacity': 0.55,
+                'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 15, 0.55],
                 'fill-outline-color': 'transparent'
               };
             } else if (source === 'transportation' && next.type === 'line') {
+              next.layout = {
+                ...(next.layout || {}),
+                'line-join': 'round',
+                'line-cap': 'round'
+              };
               next.paint = {
                 ...(next.paint || {}),
                 'line-color': [
