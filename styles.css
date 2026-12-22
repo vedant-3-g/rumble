@@ -11,6 +11,37 @@
   --standby-amber: #FBBF24;
   --accent-cyan: #22D3EE;
   --action-blue: #60A5FA;
+
+  /* Map palette tokens */
+  --map-bg: #ffffff;
+  --map-city-grad: linear-gradient(114.23deg, #fbf9f3 0%, #f6f4ee 50%, #f4f5f0 86.21%);
+  --map-wash-warm: rgba(237, 230, 217, 0.76);
+  --map-wash-sage: rgba(225, 234, 228, 0.68);
+  --map-roof-stone: #e9e7df;
+  --map-roof-pale: #eeece5;
+  --map-roof-cool: #e2e3dc;
+  --map-road-local-casing: rgba(191, 201, 196, 0.73);
+  --map-road-artery-casing: rgba(170, 187, 184, 0.97);
+  --map-road-fill: #ffffff;
+  --map-bridge-casing: #96aeae;
+  --map-parkway-casing: #caa978;
+  --map-shield-bg: #fff8df;
+  --map-shield-border: #a17c44;
+  --map-shield-text: #765424;
+  --map-park-belt: linear-gradient(114.23deg, #c5e8d4 0%, #c1e6cf 44.83%, #cdebdd 86.21%);
+  --map-park-meadow: linear-gradient(114.23deg, #bcdfc1 0%, #c9ead1 45.69%, #d7efdc 86.21%);
+  --map-park-border: rgba(155, 204, 173, 0.64);
+  --map-canopy-grad: linear-gradient(114.23deg, rgba(117, 183, 139, 0.82) 0%, rgba(151, 204, 162, 0.78) 43.1%, rgba(165, 216, 178, 0.52) 86.21%);
+  --map-water-shallow: #a9dde5;
+  --map-water-shore: rgba(112, 173, 188, 0.92);
+  --map-water-channel: linear-gradient(158.75deg, #b4e5ec 0%, #a1d9e9 30.4%, #9fd4ea 59.2%, #addff0 80%);
+  --map-lake-grad: linear-gradient(114.23deg, #c1e9ec 0%, #a5d8e6 86.21%);
+  --map-label-zone: #263b42;
+  --map-label-park: #275e47;
+  --map-label-water: #245c74;
+  --map-label-street: #415560;
+  --map-pin-bg: #2866be;
+  --map-pin-shadow: rgba(32, 81, 107, 0.26);
 }
 
 * {
