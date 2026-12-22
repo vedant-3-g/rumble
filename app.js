@@ -43,7 +43,12 @@ function VectorBaseLayer() {
             } else if (['water', 'waterway'].includes(source) && next.type === 'line') {
               next.paint = { ...(next.paint || {}), 'line-color': MAP_COLORS.water };
             } else if (source === 'building' && next.type === 'fill') {
-              next.paint = { ...(next.paint || {}), 'fill-color': MAP_COLORS.building };
+              next.paint = {
+                ...(next.paint || {}),
+                'fill-color': MAP_COLORS.building,
+                'fill-opacity': 0.55,
+                'fill-outline-color': 'transparent'
+              };
             } else if (source === 'transportation' && next.type === 'line') {
               next.paint = {
                 ...(next.paint || {}),
@@ -61,6 +66,15 @@ function VectorBaseLayer() {
             }
             return next;
           });
+        const nonRoadLayers = style.layers.filter((l) => (l['source-layer'] || '').toLowerCase() !== 'transportation' || l.type !== 'line');
+        const roadLineLayers = style.layers.filter((l) => (l['source-layer'] || '').toLowerCase() === 'transportation' && l.type === 'line');
+        const firstLabelIdx = nonRoadLayers.findIndex((l) => l.type === 'symbol');
+        if (firstLabelIdx >= 0) {
+          nonRoadLayers.splice(firstLabelIdx, 0, ...roadLineLayers);
+          style.layers = nonRoadLayers;
+        } else {
+          style.layers = [...nonRoadLayers, ...roadLineLayers];
+        }
         glLayer = L.maplibreGL({ style }).addTo(map);
       })
       .catch(() => {});
