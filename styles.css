@@ -50,16 +50,16 @@ html, body, #root {
 
 .map-base-layer,
 .leaflet-container {
-  background-color: #0B1015;
+  background-color: #FBF9F3;
 }
 
 .leaflet-tile-pane {
-  filter: contrast(1.06) saturate(1.15);
+  filter: brightness(1.03) contrast(1.04) saturate(1.18) sepia(0.08);
   opacity: 1;
 }
 
 .leaflet-labelsPane-pane {
-  filter: none;
+  filter: contrast(1.12);
   opacity: 1;
 }
 

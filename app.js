@@ -84,7 +84,7 @@ function createUserLocationIcon(isSimulatedPin) {
     html: `<div style="position:relative;display:flex;flex-direction:column;align-items:center;">
       <div style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;">
         <div style="position:absolute;width:44px;height:44px;border-radius:9999px;background:rgba(164,236,242,0.16);"></div>
-        <div style="position:relative;width:16px;height:16px;border-radius:9999px;background:#60A5FA;border:2px solid rgba(245,248,250,0.95);box-shadow:0 0 12px rgba(96,165,250,0.85);"></div>
+        <div style="position:relative;width:16px;height:16px;border-radius:9999px;background:#2866BE;border:2px solid #FFFFFF;box-shadow:0 0 12px rgba(40,102,190,0.65);"></div>
       </div>
       <div style="margin-top:2px;padding:3px 8px;border-radius:9999px;background:rgba(162,184,197,0.12);border:1px solid rgba(255,255,255,0.2);backdrop-filter:blur(12px);color:#F5F8FA;font-size:10px;font-weight:700;white-space:nowrap;">${label}</div>
     </div>`,
@@ -634,14 +634,14 @@ function App() {
         <${TileLayer}
           attribution='&copy; OpenStreetMap contributors, &copy; CARTO'
           maxZoom=${19}
-          url="https://basemaps.cartocdn.com/rastertiles/dark_nolabels/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
+          url="https://basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
         />
 
         <${Pane} name="labelsPane" style=${{ zIndex: 350, pointerEvents: 'none' }}>
           <${TileLayer}
             maxZoom=${19}
             pane="labelsPane"
-            url="https://basemaps.cartocdn.com/rastertiles/dark_only_labels/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
+            url="https://basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
           />
         <//>
 
@@ -718,7 +718,7 @@ function App() {
               [activeEmergency.patient_lat, activeEmergency.patient_lng],
               [assignedHospital.lat, assignedHospital.lng]
             ]}
-            pathOptions=${{ color: '#0E2329', weight: 7, opacity: 0.95, interactive: false }}
+            pathOptions=${{ color: '#CAA978', weight: 7, opacity: 0.95, interactive: false }}
           />
           <${Polyline}
             positions=${routeCoords || [
@@ -726,7 +726,7 @@ function App() {
               [activeEmergency.patient_lat, activeEmergency.patient_lng],
               [assignedHospital.lat, assignedHospital.lng]
             ]}
-            pathOptions=${{ color: '#22D3EE', weight: 2.5, dashArray: '6, 8', opacity: 0.95, interactive: false, className: 'route-glow' }}
+            pathOptions=${{ color: '#2866BE', weight: 2.5, dashArray: '6, 8', opacity: 0.95, interactive: false, className: 'route-glow' }}
           />
         `}
       <//>
