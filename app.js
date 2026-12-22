@@ -1,11 +1,36 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MapContainer, TileLayer, Marker, Popup, Polyline, Pane } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, Pane, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import '@maplibre/maplibre-gl-leaflet';
 import htm from 'htm';
 import { createClient } from '@supabase/supabase-js';
 
 const html = htm.bind(React.createElement);
+
+function VectorBaseLayer() {
+  const map = useMap();
+  useEffect(() => {
+    let glLayer = null;
+    let cancelled = false;
+    fetch('https://tiles.openfreemap.org/styles/liberty')
+      .then((res) => res.json())
+      .then((style) => {
+        if (cancelled) return;
+        style.layers = (style.layers || []).filter((layer) => {
+          const id = (layer.id || '').toLowerCase();
+          return !id.includes('poi') && !id.includes('shield') && !id.includes('highway_ref') && !id.includes('road_ref');
+        });
+        glLayer = L.maplibreGL({ style }).addTo(map);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      if (glLayer) map.removeLayer(glLayer);
+    };
+  }, [map]);
+  return null;
+}
 
 const SUPABASE_URL =
   (typeof window !== 'undefined' && window.ENV?.VITE_SUPABASE_URL) ||
@@ -631,11 +656,7 @@ function App() {
         scrollWheelZoom=${true}
         zoomControl=${false}
       >
-        <${TileLayer}
-          attribution='&copy; OpenStreetMap contributors, &copy; CARTO'
-          maxZoom=${19}
-          url="https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
-        />
+        <${VectorBaseLayer} />
 
         ${allHospitals.map((hosp) => html`
           <${Marker}

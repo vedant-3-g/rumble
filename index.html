@@ -16,7 +16,13 @@
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     crossorigin=""
   />
-  <link rel="stylesheet" href="/styles.css?v=73" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+    crossorigin=""
+  />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
+  <link rel="stylesheet" href="/styles.css?v=74" />
   <script type="importmap">
     {
       "imports": {
@@ -25,6 +31,7 @@
         "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
         "react-leaflet": "https://esm.sh/react-leaflet@4.2.1?deps=react@18.3.1,react-dom@18.3.1,leaflet@1.9.4",
         "leaflet": "https://esm.sh/leaflet@1.9.4",
+        "@maplibre/maplibre-gl-leaflet": "https://esm.sh/@maplibre/maplibre-gl-leaflet@0.0.22?deps=leaflet@1.9.4",
         "htm": "https://esm.sh/htm@3.1.1",
         "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2"
       }
@@ -33,6 +40,6 @@
 </head>
 <body>
   <div id="root"></div>
-  <script type="module" src="/app.js?v=73"></script>
+  <script type="module" src="/app.js?v=74"></script>
 </body>
 </html>
