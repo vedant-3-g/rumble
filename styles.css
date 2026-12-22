@@ -113,7 +113,7 @@ html, body, #root {
 }
 
 .leaflet-tile-pane {
-  filter: saturate(2.4) contrast(1.08) brightness(1.0);
+  filter: saturate(4.2) contrast(1.1) brightness(0.98);
   transition: filter 180ms ease;
   opacity: 1;
 }
