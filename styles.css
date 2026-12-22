@@ -1085,6 +1085,22 @@ html, body, #root {
   pointer-events: none;
 }
 
+.map-parks-tokens {
+  --park-riparian: linear-gradient(114.23deg, #c5e8d4 0%, #c1e6cf 44.83%, #cdebdd 86.21%);
+  --park-meadow: linear-gradient(114.23deg, #bcdfc1 0%, #c9ead1 45.69%, #d7efdc 86.21%);
+  --park-border: rgba(155, 204, 173, 0.64);
+  --park-canopy: linear-gradient(
+    114.23deg,
+    rgba(117, 183, 139, 0.82) 0%,
+    rgba(151, 204, 162, 0.78) 43.1%,
+    rgba(165, 216, 178, 0.52) 86.21%
+  );
+  --park-contour: rgba(95, 158, 123, 0.39);
+  --park-stipple-dark: rgba(114, 172, 132, 0.6);
+  --park-stipple-light: rgba(210, 234, 208, 0.66);
+  --park-trail: rgba(247, 248, 233, 0.96);
+}
+
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
   background: var(--surface-solid);
