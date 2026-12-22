@@ -54,7 +54,8 @@ html, body, #root {
 }
 
 .leaflet-tile-pane {
-  filter: brightness(1.03) contrast(1.04) saturate(1.18) sepia(0.08);
+  filter: saturate(1.12) contrast(0.96) brightness(1.03) sepia(0.08);
+  transition: filter 180ms ease;
   opacity: 1;
 }
 
