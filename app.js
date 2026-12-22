@@ -19,8 +19,8 @@ function VectorBaseLayer() {
         if (cancelled) return;
         const MAP_COLORS = {
           land: '#F5F0E5',
-          park: '#CDE8B9',
-          water: '#8DD9E8',
+          park: '#6FD68A',
+          water: '#38BDF8',
           road: '#394B60',
           minorRoad: '#D5D8D5',
           building: '#EAE5D9'
@@ -37,7 +37,7 @@ function VectorBaseLayer() {
             if (next.type === 'background') {
               next.paint = { ...(next.paint || {}), 'background-color': MAP_COLORS.land };
             } else if (['park', 'landuse', 'landcover'].includes(source) && next.type === 'fill') {
-              next.paint = { ...(next.paint || {}), 'fill-color': MAP_COLORS.park, 'fill-opacity': 0.85 };
+              next.paint = { ...(next.paint || {}), 'fill-color': MAP_COLORS.park, 'fill-opacity': 0.92 };
             } else if (source === 'water' && next.type === 'fill') {
               next.paint = { ...(next.paint || {}), 'fill-color': MAP_COLORS.water };
             } else if (['water', 'waterway'].includes(source) && next.type === 'line') {
