@@ -109,11 +109,11 @@ html, body, #root {
 
 .map-base-layer,
 .leaflet-container {
-  background-color: #FBF9F3;
+  background-color: #F5F7F8;
 }
 
 .leaflet-tile-pane {
-  filter: saturate(1.12) contrast(0.96) brightness(1.03) sepia(0.08);
+  filter: saturate(0.45) contrast(1.04) brightness(1.06);
   transition: filter 180ms ease;
   opacity: 1;
 }
