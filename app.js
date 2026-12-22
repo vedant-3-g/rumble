@@ -17,17 +17,49 @@ function VectorBaseLayer() {
       .then((res) => res.json())
       .then((style) => {
         if (cancelled) return;
+        const MAP_COLORS = {
+          land: '#F5F0E5',
+          park: '#CDE8B9',
+          water: '#8DD9E8',
+          road: '#394B60',
+          minorRoad: '#D5D8D5',
+          building: '#EAE5D9'
+        };
         style.layers = (style.layers || [])
           .filter((layer) => {
             const id = (layer.id || '').toLowerCase();
-            return !id.includes('poi') && !id.includes('shield') && !id.includes('highway_ref') && !id.includes('road_ref');
+            const source = (layer['source-layer'] || '').toLowerCase();
+            return source !== 'poi' && !id.includes('poi') && !id.includes('shield') && !id.includes('highway_ref') && !id.includes('road_ref');
           })
           .map((layer) => {
-            const id = (layer.id || '').toLowerCase();
-            if (layer.type === 'fill' && (id.includes('park') || id.includes('grass') || id.includes('wood') || id.includes('forest') || id.includes('green'))) {
-              return { ...layer, paint: { ...(layer.paint || {}), 'fill-color': '#7CE09B' } };
+            const source = (layer['source-layer'] || '').toLowerCase();
+            const next = { ...layer };
+            if (next.type === 'background') {
+              next.paint = { ...(next.paint || {}), 'background-color': MAP_COLORS.land };
+            } else if (['park', 'landuse', 'landcover'].includes(source) && next.type === 'fill') {
+              next.paint = { ...(next.paint || {}), 'fill-color': MAP_COLORS.park, 'fill-opacity': 0.85 };
+            } else if (source === 'water' && next.type === 'fill') {
+              next.paint = { ...(next.paint || {}), 'fill-color': MAP_COLORS.water };
+            } else if (['water', 'waterway'].includes(source) && next.type === 'line') {
+              next.paint = { ...(next.paint || {}), 'line-color': MAP_COLORS.water };
+            } else if (source === 'building' && next.type === 'fill') {
+              next.paint = { ...(next.paint || {}), 'fill-color': MAP_COLORS.building };
+            } else if (source === 'transportation' && next.type === 'line') {
+              next.paint = {
+                ...(next.paint || {}),
+                'line-color': [
+                  'match',
+                  ['get', 'class'],
+                  ['motorway', 'trunk', 'primary'],
+                  MAP_COLORS.road,
+                  ['secondary', 'tertiary'],
+                  '#8495A3',
+                  MAP_COLORS.minorRoad
+                ],
+                'line-opacity': 1
+              };
             }
-            return layer;
+            return next;
           });
         glLayer = L.maplibreGL({ style }).addTo(map);
       })
