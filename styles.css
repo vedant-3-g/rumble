@@ -41,6 +41,7 @@
   --map-label-water: #245c74;
   --map-label-street: #415560;
   --map-pin-bg: #2866be;
+  --map-pin-border: #ffffff;
   --map-pin-shadow: rgba(32, 81, 107, 0.26);
 }
 
@@ -1106,6 +1107,26 @@ html, body, #root {
   --road-local-fill: #ffffff;
   --road-local-casing-width: 4.9px;
   --road-local-fill-width: 3.85px;
+}
+
+.utility-pin {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--map-pin-bg);
+  border: 1.7px solid var(--map-pin-border);
+  box-shadow: 0 1.2px 2.6px var(--map-pin-shadow);
+  display: grid;
+  place-items: center;
+}
+
+.utility-pin::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #ffffff;
 }
 
 .leaflet-popup-content-wrapper,
