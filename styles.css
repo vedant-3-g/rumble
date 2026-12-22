@@ -109,7 +109,17 @@ html, body, #root {
 
 .map-base-layer,
 .leaflet-container {
-  background-color: #F5F7F8;
+  background-color: #F5F0E5;
+}
+
+.maplibregl-ctrl-group {
+  border: none !important;
+  border-radius: 9px !important;
+  overflow: hidden;
+}
+
+.maplibregl-ctrl-group button {
+  background: white !important;
 }
 
 .leaflet-tile-pane {
