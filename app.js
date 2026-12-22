@@ -17,10 +17,18 @@ function VectorBaseLayer() {
       .then((res) => res.json())
       .then((style) => {
         if (cancelled) return;
-        style.layers = (style.layers || []).filter((layer) => {
-          const id = (layer.id || '').toLowerCase();
-          return !id.includes('poi') && !id.includes('shield') && !id.includes('highway_ref') && !id.includes('road_ref');
-        });
+        style.layers = (style.layers || [])
+          .filter((layer) => {
+            const id = (layer.id || '').toLowerCase();
+            return !id.includes('poi') && !id.includes('shield') && !id.includes('highway_ref') && !id.includes('road_ref');
+          })
+          .map((layer) => {
+            const id = (layer.id || '').toLowerCase();
+            if (layer.type === 'fill' && (id.includes('park') || id.includes('grass') || id.includes('wood') || id.includes('forest') || id.includes('green'))) {
+              return { ...layer, paint: { ...(layer.paint || {}), 'fill-color': '#7CE09B' } };
+            }
+            return layer;
+          });
         glLayer = L.maplibreGL({ style }).addTo(map);
       })
       .catch(() => {});
