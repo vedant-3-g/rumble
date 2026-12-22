@@ -43,6 +43,33 @@
   --map-pin-bg: #2866be;
   --map-pin-border: #ffffff;
   --map-pin-shadow: rgba(32, 81, 107, 0.26);
+
+  /* Apple Map palette tokens */
+  --apple-map-frame: #fdf4f4;
+  --apple-map-ground: #f5f7f8;
+  --apple-parcel-base: #f0f3f4;
+  --apple-parcel-accent: #ccd7dd;
+  --apple-roof-a: #e6eaed;
+  --apple-roof-b: #eff1f3;
+  --apple-roof-c: #e0e6e8;
+  --apple-road-local-casing: #e4e9ed;
+  --apple-road-artery-casing: #d0dadf;
+  --apple-road-fill: #ffffff;
+  --apple-parkway-casing: #d6c8a8;
+  --apple-parkway-fill: #ffedca;
+  --apple-park-belt: #c7ebd6;
+  --apple-park-meadow: #d0efd9;
+  --apple-park-border: #b5dfc3;
+  --apple-canopy: #bde6cd;
+  --apple-trail: #ecf8ee;
+  --apple-water: #b3dffa;
+  --apple-water-highlight: #c7e8fc;
+  --apple-water-shore: #a0d0ed;
+  --apple-label-zone: #24394c;
+  --apple-label-park: #246948;
+  --apple-label-water: #28618b;
+  --apple-label-street: #425b70;
+  --apple-pin-bg: #3567d4;
 }
 
 * {
