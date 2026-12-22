@@ -1075,6 +1075,16 @@ html, body, #root {
   display: block;
 }
 
+.map-parcel-wash--quiet {
+  background: linear-gradient(
+    114.23deg,
+    rgba(236, 234, 225, 0.68) 0%,
+    rgba(237, 237, 230, 0.38) 41.38%,
+    rgba(232, 234, 227, 0.65) 86.21%
+  );
+  pointer-events: none;
+}
+
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
   background: var(--surface-solid);
