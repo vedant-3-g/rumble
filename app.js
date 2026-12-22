@@ -42,6 +42,8 @@ function VectorBaseLayer() {
               next.paint = { ...(next.paint || {}), 'fill-color': MAP_COLORS.water };
             } else if (['water', 'waterway'].includes(source) && next.type === 'line') {
               next.paint = { ...(next.paint || {}), 'line-color': MAP_COLORS.water };
+            } else if (source === 'building' && next.type === 'fill-extrusion') {
+              next.layout = { ...(next.layout || {}), visibility: 'none' };
             } else if (source === 'building' && next.type === 'fill') {
               next.paint = {
                 ...(next.paint || {}),
@@ -50,6 +52,8 @@ function VectorBaseLayer() {
                 'fill-outline-color': 'transparent'
               };
             } else if (source === 'transportation' && next.type === 'line') {
+              const id = (next.id || '').toLowerCase();
+              const isCasing = id.includes('casing') || id.includes('outline') || id.includes('border');
               next.layout = {
                 ...(next.layout || {}),
                 'line-join': 'round',
@@ -57,16 +61,20 @@ function VectorBaseLayer() {
               };
               next.paint = {
                 ...(next.paint || {}),
-                'line-color': [
-                  'match',
-                  ['get', 'class'],
-                  ['motorway', 'trunk', 'primary'],
-                  MAP_COLORS.road,
-                  ['secondary', 'tertiary'],
-                  '#8495A3',
-                  MAP_COLORS.minorRoad
-                ],
-                'line-opacity': 1
+                'line-color': isCasing
+                  ? '#E7E2D6'
+                  : [
+                      'match',
+                      ['get', 'class'],
+                      ['motorway', 'trunk', 'primary'],
+                      MAP_COLORS.road,
+                      ['secondary', 'tertiary'],
+                      '#8495A3',
+                      MAP_COLORS.minorRoad
+                    ],
+                'line-opacity': isCasing
+                  ? 0.75
+                  : ['interpolate', ['linear'], ['zoom'], 9, 0.7, 13, 1]
               };
             }
             return next;
