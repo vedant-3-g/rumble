@@ -634,16 +634,8 @@ function App() {
         <${TileLayer}
           attribution='&copy; OpenStreetMap contributors, &copy; CARTO'
           maxZoom=${19}
-          url="https://basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
+          url="https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
         />
-
-        <${Pane} name="labelsPane" style=${{ zIndex: 350, pointerEvents: 'none' }}>
-          <${TileLayer}
-            maxZoom=${19}
-            pane="labelsPane"
-            url="https://basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png?key=cb1_5t3l_1_7d4682c717948a22ff796469"
-          />
-        <//>
 
         ${allHospitals.map((hosp) => html`
           <${Marker}
