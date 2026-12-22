@@ -1101,6 +1101,13 @@ html, body, #root {
   --park-trail: rgba(247, 248, 233, 0.96);
 }
 
+.map-roads-tokens {
+  --road-local-casing: rgba(191, 201, 196, 0.73);
+  --road-local-fill: #ffffff;
+  --road-local-casing-width: 4.9px;
+  --road-local-fill-width: 3.85px;
+}
+
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
   background: var(--surface-solid);
