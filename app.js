@@ -872,7 +872,12 @@ function App() {
           </div>
 
           ${!sosActive ? html`
-            <div className="triage-grid" role="group" aria-label="Select Triage Type">
+            <div
+              className=${`triage-grid triage-dock ${isHolding ? 'is-open' : ''}`}
+              role="group"
+              aria-label="Select Triage Type"
+              aria-hidden=${!isHolding}
+            >
               ${TRIAGE_TYPES.map((t) => html`
                 <button
                   key=${t.id}
