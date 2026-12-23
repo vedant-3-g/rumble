@@ -159,10 +159,20 @@ const FALLBACK_AMBULANCES = [
 ];
 
 const TRIAGE_TYPES = [
-  { id: 'Cardiac / Chest Pain', title: 'Cardiac / Chest Pain', sub: 'ALS Priority • Heart', bedKey: 'cardiac_beds', requireALS: true },
-  { id: 'Road Trauma / Bleeding', title: 'Road Trauma / Bleeding', sub: 'ALS Priority • Injury', bedKey: 'trauma_beds', requireALS: true },
-  { id: 'Maternity / Labor', title: 'Maternity / Labor', sub: 'Obstetric Care', bedKey: 'maternity_beds', requireALS: false }
+  { id: 'Cardiac / Chest Pain', title: 'Cardiac / Chest Pain', sub: 'ALS Priority • Heart', bedKey: 'cardiac_beds', requireALS: true, tag: 'ALS · P1', accent: '#ff5c6c', glow: '255, 92, 108' },
+  { id: 'Road Trauma / Bleeding', title: 'Road Trauma / Bleeding', sub: 'ALS Priority • Injury', bedKey: 'trauma_beds', requireALS: true, tag: 'TRAUMA · P1', accent: '#e0be7c', glow: '224, 190, 124' },
+  { id: 'Maternity / Labor', title: 'Maternity / Labor', sub: 'Obstetric Care', bedKey: 'maternity_beds', requireALS: false, tag: 'OB · PRIORITY', accent: '#a4ecf2', glow: '164, 236, 242' }
 ];
+
+function TriageIcon({ id }) {
+  if (id === 'Cardiac / Chest Pain') {
+    return html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.2-5 3.6 10 2.2-5H21" /></svg>`;
+  }
+  if (id === 'Road Trauma / Bleeding') {
+    return html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.8 19a1.5 1.5 0 0 0 1.3 2.2h15.8a1.5 1.5 0 0 0 1.3-2.2L12 3Z" /><path d="M12 9v5M12 17.5h.01" /></svg>`;
+  }
+  return html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.6-7-10.2A4.2 4.2 0 0 1 12 6.8a4.2 4.2 0 0 1 7 3c0 5.6-7 10.2-7 10.2Z" /><path d="M12 9.5v4.5M9.75 11.75h4.5" /></svg>`;
+}
 
 const DEMO_LOCATIONS = [
   { label: 'Katraj', coords: [18.4575, 73.8508] },
@@ -902,18 +912,26 @@ function App() {
               aria-label="Select Triage Type"
               aria-hidden=${!isTriageOpen}
             >
-              ${TRIAGE_TYPES.map((t) => html`
+              ${TRIAGE_TYPES.map((t) => {
+                const active = triageType === t.id;
+                return html`
                 <button
                   key=${t.id}
                   ref=${(el) => { triagePillRefs.current[t.id] = el; }}
                   type="button"
                   data-triage-id=${t.id}
-                  className=${`triage-card ${triageType === t.id ? 'selected' : ''}`}
+                  style=${{ '--accent': t.accent, '--glow': t.glow }}
+                  className=${`triage-card ${active ? 'selected' : ''}`}
                   onClick=${() => setTriageType(t.id)}
                 >
-                  <span className="triage-title">${t.title}</span>
+                  <span className="triage-badge"><${TriageIcon} id=${t.id} /></span>
+                  <span className="triage-copy">
+                    <span className="triage-title">${t.title}</span>
+                    <span className="triage-meta">${active ? 'ACTIVE TARGET' : t.tag}</span>
+                  </span>
                 </button>
-              `)}
+              `;
+              })}
             </div>
 
             <div className="sos-hold-wrap">

@@ -1305,3 +1305,34 @@ html, body, #root {
   max-height: 120px;
   margin-bottom: 10px !important;
 }
+
+.triage-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: rgba(var(--glow, 164, 236, 242), 0.14);
+  color: var(--accent, #A4ECF2);
+  flex-shrink: 0;
+}
+
+.triage-badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+.triage-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.triage-meta {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--accent, #A4ECF2);
+  opacity: 0.85;
+}
