@@ -231,18 +231,8 @@ function createLiveAmbulanceIcon(label) {
 function createStandbyAmbulanceIcon(label) {
   return L.divIcon({
     className: 'custom-pin',
-    html: `<div style="
-      width:32px;
-      height:32px;
-      border-radius:9999px;
-      background:#333128;
-      border:1px solid rgba(245, 158, 11, 0.55);
-      box-shadow:0 0 0 4px rgba(245, 158, 11, 0.18), 0 2px 8px rgba(0,0,0,0.65);
-      display:flex;
-      align-items:center;
-      justify-content:center;
-    " title="${label}">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    html: `<div class="standby-ambulance-marker" title="${label}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CAA15B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M10 17h4V5H2v12h3"/>
         <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/>
         <path d="M14 17h1"/>
