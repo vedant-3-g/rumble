@@ -1172,3 +1172,16 @@ html, body, #root {
   color: var(--text-primary);
   border: 1px solid var(--glass-border);
 }
+
+.standby-ambulance-marker {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: #293532;
+  border: 1.35px solid #CAA15B;
+  box-shadow: 0px 2px 5px rgba(12, 39, 48, 0.23);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
