@@ -857,11 +857,7 @@ function App() {
         </div>
 
         <div className="sos-stage">
-          <div className="hud-row-between">
-            <div className="map-legend hud-glass">
-              <span className="legend-item"><span className="dot dot-green"></span> Live GPS</span>
-              <span className="legend-item"><span className="dot dot-amber"></span> Standby</span>
-            </div>
+          <div className="hud-row-between" style=${{ justifyContent: 'flex-end' }}>
             <button
               type="button"
               className="recenter-btn hud-glass"
