@@ -302,6 +302,7 @@ function App() {
   const [selectedDriverId, setSelectedDriverId] = useState('ALS-01');
   const [holdProgress, setHoldProgress] = useState(0);
   const [isHolding, setIsHolding] = useState(false);
+  const [isTriageOpen, setIsTriageOpen] = useState(false);
   const [dbConnected, setDbConnected] = useState(false);
   const [supabaseWarning, setSupabaseWarning] = useState(
     hasValidSupabaseConfig ? null : 'Supabase env vars missing/invalid — running in local demo mode'
@@ -561,6 +562,7 @@ function App() {
     );
 
     setIsHolding(false);
+    setIsTriageOpen(false);
     setHoldProgress(0);
     setSelectedDriverId(nearest.id);
 
@@ -589,6 +591,7 @@ function App() {
   const startHold = () => {
     if (sosActive) return;
     setIsHolding(true);
+    setIsTriageOpen(true);
     const start = Date.now();
     clearInterval(holdTimerRef.current);
     holdTimerRef.current = setInterval(() => {
@@ -602,9 +605,20 @@ function App() {
     }, 30);
   };
 
+  const handleSosPointerMove = (e) => {
+    if (!isHolding) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const pill = el && el.closest ? el.closest('[data-triage-id]') : null;
+    if (pill) {
+      const id = pill.getAttribute('data-triage-id');
+      if (id && id !== triageType) setTriageType(id);
+    }
+  };
+
   const cancelHold = () => {
     clearInterval(holdTimerRef.current);
     setIsHolding(false);
+    setIsTriageOpen(false);
     setHoldProgress(0);
   };
 
@@ -873,15 +887,16 @@ function App() {
 
           ${!sosActive ? html`
             <div
-              className=${`triage-grid triage-dock ${isHolding ? 'is-open' : ''}`}
+              className=${`triage-grid triage-dock ${isTriageOpen ? 'is-open' : ''}`}
               role="group"
               aria-label="Select Triage Type"
-              aria-hidden=${!isHolding}
+              aria-hidden=${!isTriageOpen}
             >
               ${TRIAGE_TYPES.map((t) => html`
                 <button
                   key=${t.id}
                   type="button"
+                  data-triage-id=${t.id}
                   className=${`triage-card ${triageType === t.id ? 'selected' : ''}`}
                   onClick=${() => setTriageType(t.id)}
                 >
@@ -917,6 +932,7 @@ function App() {
                 type="button"
                 className=${`sos-orb-btn ${isHolding ? 'holding' : ''}`}
                 onPointerDown=${startHold}
+                onPointerMove=${handleSosPointerMove}
                 onPointerUp=${cancelHold}
                 onPointerLeave=${cancelHold}
                 onPointerCancel=${cancelHold}
