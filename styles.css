@@ -1414,13 +1414,35 @@ html, body, #root {
 }
 
 @media (max-width: 680px) {
+  .sos-stage {
+    bottom: 92px;
+    gap: 10px;
+    width: calc(100vw - 24px);
+  }
+
   .triage-dock {
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    max-width: 300px;
   }
 
   .triage-dock .triage-card {
-    padding: 10px 12px;
+    width: 100%;
+    justify-content: flex-start;
+    padding: 9px 14px 9px 10px;
     gap: 10px;
+    border-radius: 999px;
+  }
+
+  .triage-dock.is-open .triage-card.selected {
+    transform: translateX(4px) scale(1.03);
+  }
+
+  .sos-orb-btn {
+    width: 108px;
+    height: 108px;
   }
 }
