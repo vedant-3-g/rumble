@@ -21,7 +21,7 @@ function VectorBaseLayer() {
           land: '#F5F0E5',
           park: '#6FD68A',
           water: '#38BDF8',
-          road: '#394B60',
+          road: '#FDE68A',
           minorRoad: '#D5D8D5',
           building: '#EAE5D9'
         };
