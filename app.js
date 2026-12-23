@@ -863,15 +863,6 @@ function App() {
           </div>
           <span>RumbleAid</span>
         </div>
-        <div className="header-right">
-          <button type="button" className="reset-demo-btn hud-glass" onClick=${resetDemoData}>
-            Reset Demo
-          </button>
-          <span className="pill-status hud-glass">
-            <span className="dot dot-green"></span>
-            ${activeView === 'Patient SOS' ? 'GPS LIVE' : activeView === 'Ambulance Driver' ? (driverUnit?.id || 'ALS-01') : 'CONNECTED'}
-          </span>
-        </div>
       </header>
 
       ${activeView === 'Patient SOS' && html`
