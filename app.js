@@ -734,7 +734,7 @@ function App() {
             ? createPillPinIcon('#38252C', '#FF8888', amb.id, true, 'radar-ring')
             : isLive
             ? createLiveAmbulanceIcon(amb.id)
-            : createPillPinIcon('#1C2128', '#F5F8FA', amb.id);
+            : createStandbyAmbulanceIcon(amb.id);
           return html`
           <${Marker}
             key=${amb.id}
