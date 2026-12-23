@@ -975,8 +975,17 @@ function App() {
               <div className="section-sub tabular-nums" style=${{ marginBottom: 0 }}>
                 Golden Hour: ${formatGoldenHour(goldenSec)} • ${activeEmergency.triage_type}
               </div>
-              <button type="button" className="btn-dark-solid" onClick=${resetSOS}>
-                Cancel / Reset SOS
+              <button
+                type="button"
+                className="btn-dark-solid sos-cancel-btn"
+                style=${{ position: 'relative', zIndex: 70, pointerEvents: 'auto' }}
+                onPointerDown=${(e) => e.stopPropagation()}
+                onClick=${(e) => {
+                  e.stopPropagation();
+                  resetSOS();
+                }}
+              >
+                Cancel SOS
               </button>
             </div>
           `}
