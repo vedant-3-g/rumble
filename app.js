@@ -303,6 +303,7 @@ function App() {
   const [holdProgress, setHoldProgress] = useState(0);
   const [isHolding, setIsHolding] = useState(false);
   const [isTriageOpen, setIsTriageOpen] = useState(false);
+  const triagePillRefs = useRef({});
   const [dbConnected, setDbConnected] = useState(false);
   const [supabaseWarning, setSupabaseWarning] = useState(
     hasValidSupabaseConfig ? null : 'Supabase env vars missing/invalid — running in local demo mode'
@@ -607,11 +608,20 @@ function App() {
 
   const handleSosPointerMove = (e) => {
     if (!isHolding) return;
-    const el = document.elementFromPoint(e.clientX, e.clientY);
-    const pill = el && el.closest ? el.closest('[data-triage-id]') : null;
-    if (pill) {
-      const id = pill.getAttribute('data-triage-id');
-      if (id && id !== triageType) setTriageType(id);
+    const x = e.clientX;
+    const y = e.clientY;
+    const pad = 16;
+    for (const t of TRIAGE_TYPES) {
+      const el = triagePillRefs.current[t.id];
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      if (x >= rect.left - pad && x <= rect.right + pad && y >= rect.top - pad && y <= rect.bottom + pad) {
+        if (t.id !== triageType) {
+          setTriageType(t.id);
+          if (navigator.vibrate) navigator.vibrate(15);
+        }
+        return;
+      }
     }
   };
 
@@ -895,6 +905,7 @@ function App() {
               ${TRIAGE_TYPES.map((t) => html`
                 <button
                   key=${t.id}
+                  ref=${(el) => { triagePillRefs.current[t.id] = el; }}
                   type="button"
                   data-triage-id=${t.id}
                   className=${`triage-card ${triageType === t.id ? 'selected' : ''}`}
