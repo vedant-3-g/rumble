@@ -1228,3 +1228,62 @@ html, body, #root {
     opacity: 1;
   }
 }
+
+.hospital-marker {
+  position: relative;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #215966 0%, #17404A 68%, #0f2c33 100%);
+  border: 1.5px solid rgba(164, 236, 242, 0.92);
+  box-shadow:
+    0 0 0 3px rgba(164, 236, 242, 0.22),
+    0 0 14px rgba(102, 214, 224, 0.45),
+    0 4px 10px rgba(12, 39, 48, 0.28);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 220ms ease;
+}
+
+/* Soft ambient halo matching the 56px outer Figma frame */
+.hospital-marker::before {
+  content: "";
+  position: absolute;
+  inset: -11px; /* 34px + 22px = 56px total outer glow */
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(164, 236, 242, 0.28) 0%, rgba(164, 236, 242, 0) 72%);
+  pointer-events: none;
+  animation: hospital-pulse 3s ease-in-out infinite;
+}
+
+.hospital-marker svg {
+  position: relative;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  color: #A4ECF2;
+  stroke: #A4ECF2;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 4px rgba(164, 236, 242, 0.6));
+}
+
+.hospital-marker:hover {
+  transform: scale(1.08);
+  box-shadow:
+    0 0 0 4px rgba(164, 236, 242, 0.32),
+    0 0 18px rgba(102, 214, 224, 0.65),
+    0 6px 14px rgba(12, 39, 48, 0.34);
+}
+
+@keyframes hospital-pulse {
+  0%, 100% {
+    transform: scale(0.9);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}

@@ -228,6 +228,20 @@ function createLiveAmbulanceIcon(label) {
   });
 }
 
+function createHospitalMarkerIcon(label) {
+  return L.divIcon({
+    className: 'custom-pin',
+    html: `<div class="hospital-marker" title="${label}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#A4ECF2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 6v12"/>
+        <path d="M6 12h12"/>
+      </svg>
+    </div>`,
+    iconSize: [34, 34],
+    iconAnchor: [17, 17]
+  });
+}
+
 function createStandbyAmbulanceIcon(label) {
   return L.divIcon({
     className: 'custom-pin',
@@ -719,7 +733,7 @@ function App() {
           <${Marker}
             key=${hosp.id}
             position=${[hosp.lat, hosp.lng]}
-            icon=${createPillPinIcon('#14242C', '#A4ECF2', 'HOSP')}
+            icon=${createHospitalMarkerIcon(hosp.name)}
           >
             <${Popup}>
               <strong>${hosp.name}</strong>${hosp.isOsm ? ' (OSM Nearby)' : ''}<br />
