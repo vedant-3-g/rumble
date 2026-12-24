@@ -329,6 +329,38 @@ function useAppRole() {
   return { role, lockRole, resetRole };
 }
 
+const MODES = [
+  { id: 'Patient SOS', title: 'Patient / SOS', desc: 'One-thumb emergency dispatch, live ambulance tracking & medical profile.', accent: '#ff5c6c' },
+  { id: 'Ambulance Driver', title: 'Ambulance Driver', desc: 'Accept dispatches, navigate routes & update arrival status.', accent: '#e0be7c' },
+  { id: 'Hospital Command', title: 'Command Center', desc: 'Monitor fleet availability, triage alerts & hospital readiness.', accent: '#a4ecf2' }
+];
+
+function ModeGate({ onSelectMode }) {
+  return html`
+    <div className="mode-gate">
+      <div className="mode-gate-card">
+        <span className="mode-gate-eyebrow">FIRST-TIME SETUP</span>
+        <h1>Choose your app mode</h1>
+        <p>This device will lock to the selected mode. You can change it later from the bottom tabs.</p>
+        <div className="mode-options">
+          ${MODES.map((m) => html`
+            <button
+              key=${m.id}
+              type="button"
+              className="mode-option-btn"
+              style=${{ '--accent': m.accent }}
+              onClick=${() => onSelectMode(m.id)}
+            >
+              <strong>${m.title}</strong>
+              <span>${m.desc}</span>
+            </button>
+          `)}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function App() {
   const { role: lockedRole, lockRole, resetRole } = useAppRole();
   const activeView = lockedRole || 'Patient SOS';
@@ -894,6 +926,7 @@ function App() {
     ${toastMsg && html`<div className="toast-banner" role="status">${toastMsg}</div>`}
 
     <div className="app-shell">
+      ${!lockedRole && html`<${ModeGate} onSelectMode=${lockRole} />`}
       <header className="top-bar">
         <div className="brand-title">
           <div className=${`brand-mark ${activeView !== 'Patient SOS' ? 'compact' : ''}`}>
