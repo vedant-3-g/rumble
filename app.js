@@ -329,6 +329,102 @@ function useAppRole() {
   return { role, lockRole, resetRole };
 }
 
+const PROFILE_KEY = 'rumbleaid_patient_profile';
+
+function loadPatientProfile() {
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function PatientProfileForm({ onSaved, onClose }) {
+  const existing = loadPatientProfile() || {};
+  const [form, setForm] = useState({
+    fullName: existing.fullName || '',
+    address: existing.address || '',
+    familyName: existing.familyName || '',
+    familyPhone: existing.familyPhone || '',
+    insuranceProvider: existing.insuranceProvider || '',
+    policyNumber: existing.policyNumber || '',
+    bloodGroup: existing.bloodGroup || '',
+    allergies: existing.allergies || ''
+  });
+
+  const update = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
+
+  const handleSave = (e) => {
+    e.preventDefault();
+    try {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(form));
+    } catch {}
+    if (onSaved) onSaved(form);
+  };
+
+  return html`
+    <div className="mode-gate" onClick=${onClose}>
+      <form className="profile-sheet" onSubmit=${handleSave} onClick=${(e) => e.stopPropagation()}>
+        <div className="sheet-header">
+          <h2>Emergency Medical ID</h2>
+          <button type="button" className="sheet-close" onClick=${onClose} aria-label="Close">✕</button>
+        </div>
+        <p className="profile-sub">
+          Shared automatically with the assigned ambulance & hospital when you trigger SOS.
+        </p>
+
+        <label>
+          Full Name *
+          <input required value=${form.fullName} onInput=${update('fullName')} placeholder="Patient full name" />
+        </label>
+
+        <label>
+          Home Address *
+          <textarea required rows=${2} value=${form.address} onInput=${update('address')} placeholder="Flat, building, area, Pune" />
+        </label>
+
+        <div className="profile-row">
+          <label>
+            Family Contact Name *
+            <input required value=${form.familyName} onInput=${update('familyName')} placeholder="Spouse / Parent" />
+          </label>
+          <label>
+            Family Phone *
+            <input required type="tel" value=${form.familyPhone} onInput=${update('familyPhone')} placeholder="+91 98XXXXXXXX" />
+          </label>
+        </div>
+
+        <div className="profile-row">
+          <label>
+            Insurance Provider
+            <input value=${form.insuranceProvider} onInput=${update('insuranceProvider')} placeholder="e.g. Star Health / HDFC Ergo" />
+          </label>
+          <label>
+            Policy Number
+            <input value=${form.policyNumber} onInput=${update('policyNumber')} placeholder="Policy / TPA ID" />
+          </label>
+        </div>
+
+        <div className="profile-row">
+          <label>
+            Blood Group
+            <input value=${form.bloodGroup} onInput=${update('bloodGroup')} placeholder="O+, A+, B-..." />
+          </label>
+          <label>
+            Allergies / Notes
+            <input value=${form.allergies} onInput=${update('allergies')} placeholder="Optional" />
+          </label>
+        </div>
+
+        <button type="submit" className="profile-save-btn">
+          Save Emergency Profile
+        </button>
+      </form>
+    </div>
+  `;
+}
+
 const MODES = [
   { id: 'Patient SOS', title: 'Patient / SOS', desc: 'One-thumb emergency dispatch, live ambulance tracking & medical profile.', accent: '#ff5c6c' },
   { id: 'Ambulance Driver', title: 'Ambulance Driver', desc: 'Accept dispatches, navigate routes & update arrival status.', accent: '#e0be7c' },
@@ -365,6 +461,7 @@ function App() {
   const { role: lockedRole, lockRole, resetRole } = useAppRole();
   const activeView = lockedRole || 'Patient SOS';
   const setActiveView = (nextRole) => lockRole(nextRole);
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const [ambulances, setAmbulances] = useState(FALLBACK_AMBULANCES);
   const [hospitals, setHospitals] = useState([]);
   const [hospitalsError, setHospitalsError] = useState(false);
@@ -934,15 +1031,36 @@ function App() {
           </div>
           <span>RumbleAid</span>
         </div>
-        <button
-          type="button"
-          className="reset-demo-btn hud-glass"
-          onClick=${resetRole}
-          title="Switch App Mode"
-        >
-          Switch Mode
-        </button>
+        <div className="header-right">
+          ${activeView === 'Patient SOS' && html`
+            <button
+              type="button"
+              className="reset-demo-btn hud-glass"
+              onClick=${() => setShowProfileModal(true)}
+            >
+              Medical ID
+            </button>
+          `}
+          <button
+            type="button"
+            className="reset-demo-btn hud-glass"
+            onClick=${resetRole}
+            title="Switch App Mode"
+          >
+            Switch Mode
+          </button>
+        </div>
       </header>
+
+      ${showProfileModal && html`
+        <${PatientProfileForm}
+          onClose=${() => setShowProfileModal(false)}
+          onSaved=${() => {
+            setShowProfileModal(false);
+            showToast('Emergency Medical ID saved');
+          }}
+        />
+      `}
 
       ${activeView === 'Patient SOS' && html`
         <button
