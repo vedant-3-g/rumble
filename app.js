@@ -480,6 +480,7 @@ function App() {
   const [holdProgress, setHoldProgress] = useState(0);
   const [isHolding, setIsHolding] = useState(false);
   const [isTriageOpen, setIsTriageOpen] = useState(false);
+  const lastSosTriggerRef = useRef(0);
   const triagePillRefs = useRef({});
   const [dbConnected, setDbConnected] = useState(false);
   const [supabaseWarning, setSupabaseWarning] = useState(
@@ -570,8 +571,9 @@ function App() {
         setSelectedDriverId(emgData[0].assigned_ambulance_id);
       }
     } else if (!ambErr && !hospErr) {
-      console.warn('reset from realtime/poll');
-      setActiveEmergency((prev) => (prev?.id === 'local-fallback' ? prev : null));
+      setActiveEmergency((prev) =>
+        prev?.id === 'local-fallback' || Date.now() - lastSosTriggerRef.current < 5000 ? prev : null
+      );
     }
   };
 
@@ -668,7 +670,6 @@ function App() {
           .eq('id', h.id)
       )
     );
-    console.warn('reset from user action (resetSOS/decline)');
     setActiveEmergency(null);
     setRouteCoords(null);
     setAmbulances(FALLBACK_AMBULANCES);
@@ -710,6 +711,7 @@ function App() {
   };
 
   const triggerSOS = async () => {
+    lastSosTriggerRef.current = Date.now();
     let currentCoords = patientCoords;
     if (navigator.geolocation && locationLabel === 'Pune Central') {
       try {
@@ -843,7 +845,6 @@ function App() {
     if (activeEmergency?.assigned_ambulance_id) {
       await supabase.from('ambulances').update({ status: 'AVAILABLE' }).eq('id', activeEmergency.assigned_ambulance_id);
     }
-    console.warn('reset from user action (resetSOS/decline)');
     setActiveEmergency(null);
     setRouteCoords(null);
     setAmbulances((prev) => prev.map((a) => ({ ...a, status: 'AVAILABLE' })));
