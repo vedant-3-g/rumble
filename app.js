@@ -767,11 +767,21 @@ function App() {
       allergies: patient?.allergies || ''
     };
 
-    const { data } = await supabase.from('emergencies').insert(newEmergency).select().single();
-    await supabase.from('ambulances').update({ status: 'BUSY' }).eq('id', nearest.id);
+    let inserted = null;
+    try {
+      const { data, error } = await supabase.from('emergencies').insert(newEmergency).select().single();
+      if (error) {
+        console.error('SOS failed:', error);
+      } else {
+        inserted = data;
+      }
+      await supabase.from('ambulances').update({ status: 'BUSY' }).eq('id', nearest.id);
+    } catch (err) {
+      console.error('SOS failed:', err);
+    }
 
-    if (data) {
-      setActiveEmergency(data);
+    if (inserted) {
+      setActiveEmergency(inserted);
     } else {
       setActiveEmergency({ ...newEmergency, id: 'local-fallback' });
     }
