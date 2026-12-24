@@ -293,8 +293,46 @@ function distanceSq(a, b) {
   return dx * dx + dy * dy;
 }
 
+const ROLE_KEY = 'rumbleaid_locked_role';
+
+function useAppRole() {
+  const [role, setRoleState] = useState(() => {
+    try {
+      return localStorage.getItem(ROLE_KEY) || null;
+    } catch {
+      return null;
+    }
+  });
+
+  const lockRole = (nextRole) => {
+    try {
+      localStorage.setItem(ROLE_KEY, nextRole);
+    } catch {}
+    setRoleState(nextRole);
+  };
+
+  const resetRole = () => {
+    try {
+      localStorage.removeItem(ROLE_KEY);
+    } catch {}
+    setRoleState(null);
+  };
+
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === ROLE_KEY) setRoleState(e.newValue);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  return { role, lockRole, resetRole };
+}
+
 function App() {
-  const [activeView, setActiveView] = useState('Patient SOS');
+  const { role: lockedRole, lockRole, resetRole } = useAppRole();
+  const activeView = lockedRole || 'Patient SOS';
+  const setActiveView = (nextRole) => lockRole(nextRole);
   const [ambulances, setAmbulances] = useState(FALLBACK_AMBULANCES);
   const [hospitals, setHospitals] = useState([]);
   const [hospitalsError, setHospitalsError] = useState(false);
