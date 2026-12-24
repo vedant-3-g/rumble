@@ -744,9 +744,6 @@ function App() {
     setHoldProgress(0);
     setSelectedDriverId(nearest.id);
 
-    const newEmergency = {
-      patient_lat: currentCoords[0],
-      patient_lng: currentCoords[1],
     const patient = loadPatientProfile();
     const newEmergency = {
       patient_lat: currentCoords[0],
