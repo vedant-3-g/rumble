@@ -934,6 +934,14 @@ function App() {
           </div>
           <span>RumbleAid</span>
         </div>
+        <button
+          type="button"
+          className="reset-demo-btn hud-glass"
+          onClick=${resetRole}
+          title="Switch App Mode"
+        >
+          Switch Mode
+        </button>
       </header>
 
       ${activeView === 'Patient SOS' && html`
@@ -1349,28 +1357,6 @@ function App() {
         </div>
       `}
 
-      <nav className="bottom-nav" aria-label="Role Navigation">
-        ${[
-          ['Patient SOS', 'SOS', 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01'],
-          ['Ambulance Driver', 'Driver', 'M10 17h4V5H2v12h3m15 0h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5m0 8h1M7.5 17.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm10 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'],
-          ['Hospital Command', 'Command', 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z']
-        ].map(([view, label, path]) => {
-          const isActive = activeView === view;
-          return html`
-          <button
-            key=${view}
-            type="button"
-            className=${`nav-tab ${isActive ? 'is-active' : ''}`}
-            aria-current=${isActive ? 'page' : undefined}
-            onClick=${() => setActiveView(view)}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke=${isActive ? '#A4ECF2' : '#AEBBC4'} stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d=${path} />
-            </svg>
-            <span>${label}</span>
-          </button>
-        `;})}
-      </nav>
     </div>
   `;
 }
