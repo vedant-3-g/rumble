@@ -747,11 +747,27 @@ function App() {
     const newEmergency = {
       patient_lat: currentCoords[0],
       patient_lng: currentCoords[1],
+    const patient = loadPatientProfile();
+    const newEmergency = {
+      patient_lat: currentCoords[0],
+      patient_lng: currentCoords[1],
       triage_type: triageType,
       is_bystander: isBystander,
       status: 'ACTIVE',
       assigned_ambulance_id: nearest.id,
-      assigned_hospital_id: nearestHosp.id
+      assigned_hospital_id: nearestHosp.id,
+      patient_name: patient?.fullName || 'Unknown',
+      patient_address: patient?.address || '',
+      family_contact: {
+        name: patient?.familyName || '',
+        phone: patient?.familyPhone || ''
+      },
+      insurance: {
+        provider: patient?.insuranceProvider || '',
+        policy_number: patient?.policyNumber || ''
+      },
+      blood_group: patient?.bloodGroup || '',
+      allergies: patient?.allergies || ''
     };
 
     const { data } = await supabase.from('emergencies').insert(newEmergency).select().single();
