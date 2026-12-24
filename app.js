@@ -570,7 +570,8 @@ function App() {
         setSelectedDriverId(emgData[0].assigned_ambulance_id);
       }
     } else if (!ambErr && !hospErr) {
-      setActiveEmergency(null);
+      console.warn('reset from realtime/poll');
+      setActiveEmergency((prev) => (prev?.id === 'local-fallback' ? prev : null));
     }
   };
 
@@ -667,6 +668,7 @@ function App() {
           .eq('id', h.id)
       )
     );
+    console.warn('reset from user action (resetSOS/decline)');
     setActiveEmergency(null);
     setRouteCoords(null);
     setAmbulances(FALLBACK_AMBULANCES);
@@ -841,6 +843,7 @@ function App() {
     if (activeEmergency?.assigned_ambulance_id) {
       await supabase.from('ambulances').update({ status: 'AVAILABLE' }).eq('id', activeEmergency.assigned_ambulance_id);
     }
+    console.warn('reset from user action (resetSOS/decline)');
     setActiveEmergency(null);
     setRouteCoords(null);
     setAmbulances((prev) => prev.map((a) => ({ ...a, status: 'AVAILABLE' })));
