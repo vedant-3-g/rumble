@@ -479,6 +479,15 @@ function ModeGate({ onSelectMode }) {
     <div className="mode-gate mode-gate-cinematic">
       ${modes.map((m) => html`
         <img
+          key=${`${m.id}-blur`}
+          src=${m.bg}
+          alt=""
+          aria-hidden="true"
+          className=${`mode-bg-blur ${m.id === activeId ? 'is-active' : ''}`}
+        />
+      `)}
+      ${modes.map((m) => html`
+        <img
           key=${m.id}
           src=${m.bg}
           data-mode=${m.accent}

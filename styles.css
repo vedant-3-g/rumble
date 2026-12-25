@@ -2088,6 +2088,10 @@ body:has(.mode-gate) [class*="gps-"] {
   background: #070b0e;
 }
 
+.mode-bg-blur {
+  display: none;
+}
+
 .mode-bg-img {
   position: fixed;
   top: 0;
@@ -2254,17 +2258,44 @@ body:has(.mode-gate) [class*="gps-"] {
 }
 
 @media (max-width: 768px) {
-  .mode-bg-img {
+  .mode-bg-blur {
+    display: block;
     position: fixed;
     inset: 0;
-    width: 100%;
+    width: 100vw;
     height: 100dvh;
     object-fit: cover;
+    filter: blur(28px) brightness(0.45);
+    transform: scale(1.1);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+    z-index: 0;
   }
 
-  .mode-bg-img[data-mode="sos"] { object-position: 32% center; }
-  .mode-bg-img[data-mode="driver"] { object-position: 48% center; }
-  .mode-bg-img[data-mode="command"] { object-position: 55% center; }
+  .mode-bg-blur.is-active {
+    opacity: 1;
+  }
+
+  .mode-bg-img {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    max-height: 60dvh;
+    object-fit: contain;
+    z-index: 1;
+    margin-top: 56px;
+  }
+
+  .mode-bg-img:not(.is-active) {
+    display: none;
+  }
+
+  .mode-gate-shell {
+    position: fixed;
+    inset: 0;
+  }
 
   .mode-scrim {
     background: linear-gradient(180deg, rgba(7, 11, 14, 0.35) 0%, rgba(7, 11, 14, 0.08) 38%, rgba(7, 11, 14, 0.58) 72%, rgba(7, 11, 14, 0.88) 100%);
