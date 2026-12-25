@@ -462,10 +462,8 @@ function ModeGate({ onSelectMode }) {
 
       <div className="mode-gate-inner">
         <header className="mode-brand">
-          <div className="mode-brand-mark" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-            </svg>
+          <div className="mode-brand-mark">
+            <img src="./chopper.jpg" alt="RumbleAid" className="brand-mark-img" />
           </div>
           <span className="mode-brand-name">RumbleAid</span>
           <span className="mode-brand-region">PUNE</span>

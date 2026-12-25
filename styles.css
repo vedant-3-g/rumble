@@ -1820,10 +1820,11 @@ html, body, #root {
   border-radius: 12px;
   display: grid;
   place-items: center;
-  color: #ff5c6c;
-  background: linear-gradient(145deg, rgba(255, 92, 108, 0.22), rgba(255, 92, 108, 0.06));
-  border: 1px solid rgba(255, 92, 108, 0.35);
-  box-shadow: 0 0 24px rgba(255, 92, 108, 0.22);
+  overflow: hidden;
+  padding: 2px;
+  background: #14242C;
+  border: 1px solid #3F5962;
+  box-shadow: 0 0 24px rgba(164, 236, 242, 0.18);
 }
 
 .mode-brand-name {
