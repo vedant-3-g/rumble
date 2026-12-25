@@ -2006,3 +2006,17 @@ body:has(.mode-gate) .gps-banner,
 body:has(.mode-gate) [class*="gps-"] {
   display: none !important;
 }
+
+.mode-brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+}
+
+.mode-brand-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(230, 238, 242, 0.58);
+  letter-spacing: 0.02em;
+}

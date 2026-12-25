@@ -465,7 +465,10 @@ function ModeGate({ onSelectMode }) {
           <div className="mode-brand-mark">
             <img src="./chopper.jpg" alt="RumbleAid" className="brand-mark-img" />
           </div>
-          <span className="mode-brand-name">RumbleAid</span>
+          <div className="mode-brand-text">
+            <span className="mode-brand-name">RumbleAid</span>
+            <span className="mode-brand-sub">Emergency Dispatch</span>
+          </div>
           <span className="mode-brand-region">PUNE</span>
         </header>
 
