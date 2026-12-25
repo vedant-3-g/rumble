@@ -1995,3 +1995,14 @@ html, body, #root {
   background: #3ee59b;
   box-shadow: 0 0 10px rgba(62, 229, 155, 0.8);
 }
+
+.mode-gate {
+  z-index: 99999;
+}
+
+body:has(.mode-gate) .toast-banner,
+body:has(.mode-gate) .gps-toast,
+body:has(.mode-gate) .gps-banner,
+body:has(.mode-gate) [class*="gps-"] {
+  display: none !important;
+}
