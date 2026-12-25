@@ -2082,6 +2082,8 @@ body:has(.mode-gate) [class*="gps-"] {
 
 .mode-gate-cinematic {
   padding: 0 !important;
+  min-height: 100dvh;
+  height: 100dvh;
   overflow: hidden !important;
   background: #070b0e;
 }
@@ -2090,7 +2092,7 @@ body:has(.mode-gate) [class*="gps-"] {
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100%;
+  height: 100dvh;
   object-fit: cover;
   opacity: 0;
   transition: opacity 0.35s ease;
@@ -2252,17 +2254,19 @@ body:has(.mode-gate) [class*="gps-"] {
 
 @media (max-width: 768px) {
   .mode-bg-img {
-    position: absolute;
-    top: 0;
-    left: 0;
+    position: fixed;
+    inset: 0;
     width: 100%;
-    height: 55vh;
+    height: 100dvh;
     object-fit: cover;
-    object-position: center top;
   }
 
+  .mode-bg-img[data-mode="sos"] { object-position: 32% center; }
+  .mode-bg-img[data-mode="driver"] { object-position: 48% center; }
+  .mode-bg-img[data-mode="command"] { object-position: 55% center; }
+
   .mode-scrim {
-    background: linear-gradient(180deg, rgba(7, 11, 14, 0.18) 0%, rgba(7, 11, 14, 0.0) 40%, rgba(7, 11, 14, 0.85) 82%, #070b0e 100%);
+    background: linear-gradient(180deg, rgba(7, 11, 14, 0.35) 0%, rgba(7, 11, 14, 0.08) 38%, rgba(7, 11, 14, 0.58) 72%, rgba(7, 11, 14, 0.88) 100%);
   }
 
   .mode-gate-shell {

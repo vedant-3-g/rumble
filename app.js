@@ -481,6 +481,7 @@ function ModeGate({ onSelectMode }) {
         <img
           key=${m.id}
           src=${m.bg}
+          data-mode=${m.accent}
           alt=""
           aria-hidden="true"
           className=${`mode-bg-img ${m.id === activeId ? 'is-active' : ''}`}
