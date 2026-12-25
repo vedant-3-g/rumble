@@ -1811,6 +1811,7 @@ html, body, #root {
 .mode-brand {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 11px;
 }
 
@@ -1835,7 +1836,6 @@ html, body, #root {
 }
 
 .mode-brand-region {
-  margin-left: auto;
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.12em;
