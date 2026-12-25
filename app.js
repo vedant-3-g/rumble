@@ -556,7 +556,29 @@ function App() {
   const [routeCoords, setRouteCoords] = useState(null);
   const [routeEtaMin, setRouteEtaMin] = useState(6);
   const [showHospitalsSheet, setShowHospitalsSheet] = useState(false);
-  const [selectedDriverId, setSelectedDriverId] = useState('ALS-01');
+  const [selectedDriverId, setSelectedDriverId] = useState(() => {
+    try {
+      return localStorage.getItem('rumbleaid_driver_id') || 'ALS-01';
+    } catch {
+      return 'ALS-01';
+    }
+  });
+  const setDriverUnit = (id) => {
+    try {
+      localStorage.setItem('rumbleaid_driver_id', id);
+    } catch {}
+    setSelectedDriverId(id);
+  };
+  const setDemoDriverPreset = async (distKm, label) => {
+    const dLat = distKm / 111.0;
+    const lat = Number((patientCoords[0] + dLat).toFixed(5));
+    const lng = Number(patientCoords[1].toFixed(5));
+    setAmbulances((prev) => prev.map((a) => (a.id === selectedDriverId ? { ...a, lat, lng, status: 'AVAILABLE' } : a)));
+    try {
+      await supabase.from('ambulances').update({ lat, lng, status: 'AVAILABLE' }).eq('id', selectedDriverId);
+    } catch {}
+    showToast(`${selectedDriverId} moved to ${label} (${distKm} km)`);
+  };
   const [holdProgress, setHoldProgress] = useState(0);
   const [isHolding, setIsHolding] = useState(false);
   const [isTriageOpen, setIsTriageOpen] = useState(false);
@@ -1414,6 +1436,11 @@ function App() {
                 <span className="driver-toggle-thumb"></span>
               </button>
             </div>
+            <div style=${{ display: 'flex', gap: '6px', marginTop: '10px', flexWrap: 'wrap' }}>
+              <button type="button" className="reset-demo-btn hud-glass" onClick=${() => setDemoDriverPreset(0.4, 'Preset A')}>Preset A (~0.4 km)</button>
+              <button type="button" className="reset-demo-btn hud-glass" onClick=${() => setDemoDriverPreset(1.8, 'Preset B')}>Preset B (~1.8 km)</button>
+              <button type="button" className="reset-demo-btn hud-glass" onClick=${() => setDemoDriverPreset(4.2, 'Preset C')}>Preset C (~4.2 km)</button>
+            </div>
             <div className="driver-divider"></div>
             <div className="hosp-bottom" style=${{ fontSize: '12px', fontWeight: 600 }}>
               <span style=${{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: isBroadcastingGps ? '#22C55E' : '#8FA0AD' }}>
@@ -1508,6 +1535,30 @@ function App() {
               <div className="kpi-num">${ambulances.filter((a) => a.status === 'AVAILABLE').length}</div>
               <div className="section-sub" style=${{ marginBottom: 0 }}>Available Units</div>
             </div>
+          </div>
+
+          <div className="solid-card">
+            <div className="hosp-top">
+              <span>LIVE ASSIGNMENT</span>
+              <span className="section-sub" style=${{ marginBottom: 0 }}>${ambulances.length} units</span>
+            </div>
+            ${ambulances.slice(0, 5).map((amb) => {
+              const refCoords = sosActive ? [activeEmergency.patient_lat, activeEmergency.patient_lng] : patientCoords;
+              const distKm = Math.sqrt(distanceSq([amb.lat, amb.lng], refCoords)) * 111;
+              const isWinner = sosActive && activeEmergency.assigned_ambulance_id === amb.id;
+              return html`
+                <div key=${amb.id} className="hosp-row" style=${isWinner ? { borderColor: '#22C55E', background: 'rgba(34, 197, 94, 0.08)' } : {}}>
+                  <div className="hosp-top">
+                    <span>${amb.id} (${amb.type})</span>
+                    <span className="display-eta">${distKm.toFixed(2)} km</span>
+                  </div>
+                  <div className="hosp-bottom">
+                    <span className="section-sub" style=${{ marginBottom: 0 }}>${amb.driver_name}</span>
+                    <span className=${`status-pill ${isWinner ? 'red' : 'green'}`}>${isWinner ? 'ASSIGNED' : amb.status}</span>
+                  </div>
+                </div>
+              `;
+            })}
           </div>
 
           <div className="solid-card">
