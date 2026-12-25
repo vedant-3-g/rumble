@@ -435,72 +435,101 @@ function ModeGate({ onSelectMode }) {
   const modes = [
     {
       id: 'Patient SOS',
+      shortLabel: 'PATIENT / SOS',
       title: 'Patient / SOS',
-      desc: 'One-thumb emergency dispatch, live tracking & medical ID',
+      desc: 'One-thumb emergency dispatch, live ambulance tracking & instant medical ID.',
+      cta: 'ENTER SOS',
+      bg: './mode-sos.jpg',
       accent: 'sos',
-      icon: html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`
+      icon: html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`
     },
     {
       id: 'Ambulance Driver',
+      shortLabel: 'DRIVER',
       title: 'Ambulance Driver',
-      desc: 'Accept dispatches, turn-by-turn routing & arrival updates',
+      desc: 'Accept dispatches, turn-by-turn routing & live arrival updates.',
+      cta: 'START SHIFT',
+      bg: './mode-driver.jpg',
       accent: 'driver',
-      icon: html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`
+      icon: html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`
     },
     {
       id: 'Hospital Command',
+      shortLabel: 'COMMAND',
       title: 'Command Center',
-      desc: 'Live fleet map, triage queue & hospital readiness',
+      desc: 'Monitor fleet availability, triage alerts & hospital bed readiness.',
+      cta: 'OPEN COMMAND',
+      bg: './mode-command.jpg',
       accent: 'command',
-      icon: html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>`
+      icon: html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>`
     }
   ];
 
-  return html`
-    <div className="mode-gate">
-      <div className="mode-gate-ambient" aria-hidden="true"></div>
+  const [activeId, setActiveId] = useState(modes[0].id);
+  const activeMode = modes.find((m) => m.id === activeId) || modes[0];
 
-      <div className="mode-gate-inner">
-        <header className="mode-brand">
+  useEffect(() => {
+    modes.forEach((m) => {
+      const img = new Image();
+      img.src = m.bg;
+    });
+  }, []);
+
+  return html`
+    <div className="mode-gate mode-gate-cinematic">
+      ${modes.map((m) => html`
+        <img
+          key=${m.id}
+          src=${m.bg}
+          alt=""
+          aria-hidden="true"
+          className=${`mode-bg-img ${m.id === activeId ? 'is-active' : ''}`}
+        />
+      `)}
+      <div className="mode-scrim" aria-hidden="true"></div>
+
+      <div className="mode-gate-shell">
+        <header className="mode-brand-pill">
           <div className="mode-brand-mark">
             <img src="./chopper.jpg" alt="RumbleAid" className="brand-mark-img" />
           </div>
-          <div className="mode-brand-text">
-            <span className="mode-brand-name">RumbleAid</span>
-            <span className="mode-brand-sub">Emergency Dispatch</span>
-          </div>
+          <span className="mode-brand-name">RumbleAid</span>
           <span className="mode-brand-region">PUNE</span>
         </header>
 
-        <div className="mode-hero">
-          <h1>Select device role</h1>
-          <p>This phone locks to your chosen workspace for faster access. You can switch later using Switch Mode.</p>
-        </div>
+        <section className="mode-hero-right" aria-live="polite">
+          <h1>${activeMode.title}</h1>
+          <p>${activeMode.desc}</p>
+          <button
+            type="button"
+            className=${`mode-cta-btn mode-cta-${activeMode.accent}`}
+            onClick=${() => onSelectMode(activeMode.id)}
+          >
+            ${activeMode.cta}
+          </button>
+        </section>
 
-        <div className="mode-options">
-          ${modes.map((m) => html`
-            <button
-              key=${m.id}
-              type="button"
-              className=${`mode-option-btn mode-${m.accent}`}
-              onClick=${() => onSelectMode(m.id)}
-            >
-              <span className="mode-icon-wrap">${m.icon}</span>
-              <span className="mode-copy">
-                <strong>${m.title}</strong>
-                <span>${m.desc}</span>
-              </span>
-              <span className="mode-chevron" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-              </span>
-            </button>
-          `)}
+        <div className="mode-cards-dock" role="tablist" aria-label="Select App Mode">
+          ${modes.map((m) => {
+            const isActive = m.id === activeId;
+            return html`
+              <button
+                key=${m.id}
+                type="button"
+                role="tab"
+                aria-selected=${isActive}
+                className=${`mode-dock-card mode-${m.accent} ${isActive ? 'is-active' : ''}`}
+                onMouseEnter=${() => setActiveId(m.id)}
+                onFocus=${() => setActiveId(m.id)}
+                onClick=${() => setActiveId(m.id)}
+                onDoubleClick=${() => onSelectMode(m.id)}
+              >
+                <span className="mode-icon-wrap">${m.icon}</span>
+                <span className="mode-dock-label">${m.shortLabel}</span>
+              </button>
+            `;
+          })}
         </div>
-
-        <footer className="mode-footer">
-          <span className="status-dot"></span>
-          Ready for offline & low-signal dispatch
-        </footer>
       </div>
     </div>
   `;

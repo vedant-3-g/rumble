@@ -2079,3 +2079,203 @@ body:has(.mode-gate) [class*="gps-"] {
   border-radius: 999px;
   padding: 6px 14px 6px 6px;
 }
+
+.mode-gate-cinematic {
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #070b0e;
+}
+
+.mode-bg-img {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mode-bg-img.is-active {
+  opacity: 1;
+}
+
+.mode-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(7, 11, 14, 0) 55%, rgba(7, 11, 14, 0.88) 100%),
+    linear-gradient(90deg, rgba(7, 11, 14, 0.25) 0%, rgba(7, 11, 14, 0.68) 55%, rgba(7, 11, 14, 0.92) 100%);
+}
+
+.mode-gate-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: max(20px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.mode-brand-pill {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 999px;
+  background: rgba(11, 18, 22, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mode-hero-right {
+  align-self: flex-end;
+  max-width: 420px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.mode-hero-right h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.mode-hero-right p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: rgba(230, 238, 242, 0.82);
+}
+
+.mode-cta-btn {
+  margin-top: 4px;
+  padding: 13px 26px;
+  border-radius: 14px;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  color: #070b0e;
+  transition: transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+.mode-cta-btn:active {
+  transform: scale(0.97);
+}
+
+.mode-cta-sos {
+  background: #ff5c6c;
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(255, 92, 108, 0.45);
+}
+
+.mode-cta-driver {
+  background: #e0be7c;
+  box-shadow: 0 8px 24px rgba(224, 190, 124, 0.42);
+}
+
+.mode-cta-command {
+  background: #8be6ee;
+  box-shadow: 0 8px 24px rgba(139, 230, 238, 0.42);
+}
+
+.mode-cards-dock {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 540px;
+}
+
+.mode-dock-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 12px;
+  border-radius: 18px;
+  background: rgba(16, 24, 30, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e6eef2;
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.mode-dock-card.is-active {
+  transform: scale(1.08) translateY(-6px);
+  background: rgba(20, 32, 40, 0.92);
+}
+
+.mode-dock-card.mode-sos.is-active {
+  border-color: #ff5c6c;
+  box-shadow: 0 12px 28px rgba(255, 92, 108, 0.35);
+}
+
+.mode-dock-card.mode-driver.is-active {
+  border-color: #e0be7c;
+  box-shadow: 0 12px 28px rgba(224, 190, 124, 0.32);
+}
+
+.mode-dock-card.mode-command.is-active {
+  border-color: #8be6ee;
+  box-shadow: 0 12px 28px rgba(139, 230, 238, 0.32);
+}
+
+.mode-dock-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+  .mode-scrim {
+    background:
+      linear-gradient(180deg, rgba(7, 11, 14, 0.35) 0%, rgba(7, 11, 14, 0.78) 52%, rgba(7, 11, 14, 0.96) 100%);
+  }
+
+  .mode-gate-shell {
+    padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+  }
+
+  .mode-hero-right {
+    align-self: stretch;
+    align-items: flex-start;
+    text-align: left;
+    max-width: none;
+  }
+
+  .mode-cards-dock {
+    gap: 8px;
+  }
+
+  .mode-dock-card {
+    padding: 12px 8px;
+    border-radius: 14px;
+  }
+
+  .mode-dock-label {
+    font-size: 0.64rem;
+  }
+}
