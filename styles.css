@@ -2047,3 +2047,12 @@ body:has(.mode-gate) [class*="gps-"] {
   letter-spacing: -0.02em;
   color: #ffffff;
 }
+
+.mode-brand-mark {
+  border-radius: 50% !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.mode-brand-mark img {
+  transform: scale(1.06);
+}
