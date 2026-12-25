@@ -440,6 +440,7 @@ function ModeGate({ onSelectMode }) {
       desc: 'One-thumb emergency dispatch, live ambulance tracking & instant medical ID.',
       cta: 'ENTER SOS',
       bg: './mode-sos.jpg',
+      mobileBg: './1.png',
       accent: 'sos',
       icon: html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`
     },
@@ -450,6 +451,7 @@ function ModeGate({ onSelectMode }) {
       desc: 'Accept dispatches, turn-by-turn routing & live arrival updates.',
       cta: 'START SHIFT',
       bg: './mode-driver.jpg',
+      mobileBg: './2.png',
       accent: 'driver',
       icon: html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`
     },
@@ -460,6 +462,7 @@ function ModeGate({ onSelectMode }) {
       desc: 'Monitor fleet availability, triage alerts & hospital bed readiness.',
       cta: 'OPEN COMMAND',
       bg: './mode-command.jpg',
+      mobileBg: './3.png',
       accent: 'command',
       icon: html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>`
     }
@@ -477,25 +480,14 @@ function ModeGate({ onSelectMode }) {
 
   return html`
     <div className="mode-gate mode-gate-cinematic">
-      ${modes.map((m) => html`
-        <img
-          key=${`${m.id}-blur`}
-          src=${m.bg}
-          alt=""
-          aria-hidden="true"
-          className=${`mode-bg-blur ${m.id === activeId ? 'is-active' : ''}`}
-        />
-      `)}
-      ${modes.map((m) => html`
-        <img
-          key=${m.id}
-          src=${m.bg}
-          data-mode=${m.accent}
-          alt=""
-          aria-hidden="true"
-          className=${`mode-bg-img ${m.id === activeId ? 'is-active' : ''}`}
-        />
-      `)}
+      <div className="mode-gate-bg-wrapper" aria-hidden="true">
+        ${modes.map((m) => html`
+          <picture key=${m.id} className=${`mode-bg-picture ${m.id === activeId ? 'is-active' : ''}`}>
+            <source media="(max-width: 768px)" srcSet=${m.mobileBg} />
+            <img src=${m.bg} alt="" className="mode-bg-img" />
+          </picture>
+        `)}
+      </div>
       <div className="mode-scrim" aria-hidden="true"></div>
 
       <div className="mode-gate-shell">

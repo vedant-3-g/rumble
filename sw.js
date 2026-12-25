@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rumble-aid-v125';
+const CACHE_NAME = 'rumble-aid-v126';
 const ASSETS = [
   '/',
   '/index.html',
@@ -9,7 +9,10 @@ const ASSETS = [
   '/chopper.jpg',
   '/mode-sos.jpg',
   '/mode-driver.jpg',
-  '/mode-command.jpg'
+  '/mode-command.jpg',
+  '/1.png',
+  '/2.png',
+  '/3.png'
 ];
 
 self.addEventListener('install', (event) => {
