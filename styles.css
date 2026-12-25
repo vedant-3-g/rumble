@@ -1669,3 +1669,109 @@ html, body, #root {
   font-weight: 700;
   cursor: pointer;
 }
+
+.mode-gate-inner {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: #F5F8FA;
+}
+
+.mode-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mode-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #14242C;
+  border: 1px solid #3F5962;
+  color: #A4ECF2;
+  display: grid;
+  place-items: center;
+}
+
+.mode-brand-name {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.mode-brand-region {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(164, 236, 242, 0.14);
+  color: #A4ECF2;
+}
+
+.mode-hero h1 {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  margin: 0 0 6px 0;
+}
+
+.mode-hero p {
+  font-size: 13px;
+  color: #91A6B0;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.mode-option-btn {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 12px;
+}
+
+.mode-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mode-sos .mode-icon-wrap { color: #ff5c6c; background: rgba(255, 92, 108, 0.14); }
+.mode-driver .mode-icon-wrap { color: #e0be7c; background: rgba(224, 190, 124, 0.14); }
+.mode-command .mode-icon-wrap { color: #a4ecf2; background: rgba(164, 236, 242, 0.14); }
+
+.mode-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.mode-chevron {
+  color: #91A6B0;
+  flex-shrink: 0;
+}
+
+.mode-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #91A6B0;
+}
+
+.mode-footer .status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #22C55E;
+}

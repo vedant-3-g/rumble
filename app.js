@@ -432,26 +432,74 @@ const MODES = [
 ];
 
 function ModeGate({ onSelectMode }) {
+  const modes = [
+    {
+      id: 'Patient SOS',
+      title: 'Patient / SOS',
+      desc: 'One-thumb emergency dispatch, live tracking & medical ID',
+      accent: 'sos',
+      icon: html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`
+    },
+    {
+      id: 'Ambulance Driver',
+      title: 'Ambulance Driver',
+      desc: 'Accept dispatches, turn-by-turn routing & arrival updates',
+      accent: 'driver',
+      icon: html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`
+    },
+    {
+      id: 'Hospital Command',
+      title: 'Command Center',
+      desc: 'Live fleet map, triage queue & hospital readiness',
+      accent: 'command',
+      icon: html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>`
+    }
+  ];
+
   return html`
     <div className="mode-gate">
-      <div className="mode-gate-card">
-        <span className="mode-gate-eyebrow">FIRST-TIME SETUP</span>
-        <h1>Choose your app mode</h1>
-        <p>This device will lock to the selected mode. You can change it later from the bottom tabs.</p>
+      <div className="mode-gate-ambient" aria-hidden="true"></div>
+
+      <div className="mode-gate-inner">
+        <header className="mode-brand">
+          <div className="mode-brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+          </div>
+          <span className="mode-brand-name">RumbleAid</span>
+          <span className="mode-brand-region">PUNE</span>
+        </header>
+
+        <div className="mode-hero">
+          <h1>Select device role</h1>
+          <p>This phone locks to your chosen workspace for faster access. You can switch later using Switch Mode.</p>
+        </div>
+
         <div className="mode-options">
-          ${MODES.map((m) => html`
+          ${modes.map((m) => html`
             <button
               key=${m.id}
               type="button"
-              className="mode-option-btn"
-              style=${{ '--accent': m.accent }}
+              className=${`mode-option-btn mode-${m.accent}`}
               onClick=${() => onSelectMode(m.id)}
             >
-              <strong>${m.title}</strong>
-              <span>${m.desc}</span>
+              <span className="mode-icon-wrap">${m.icon}</span>
+              <span className="mode-copy">
+                <strong>${m.title}</strong>
+                <span>${m.desc}</span>
+              </span>
+              <span className="mode-chevron" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
             </button>
           `)}
         </div>
+
+        <footer className="mode-footer">
+          <span className="status-dot"></span>
+          Ready for offline & low-signal dispatch
+        </footer>
       </div>
     </div>
   `;
