@@ -576,6 +576,8 @@ function App() {
     } catch {}
     setSelectedDriverId(id);
   };
+  const [isBroadcastingGps, setIsBroadcastingGps] = useState(false);
+
   // 2.5s Driver heartbeat to Supabase `drivers` (never overwrites 'busy' back to 'available')
   useEffect(() => {
     if (activeView !== 'Ambulance Driver' || !isBroadcastingGps) return;
@@ -623,7 +625,6 @@ function App() {
     hasValidSupabaseConfig ? null : 'Supabase env vars missing/invalid — running in local demo mode'
   );
   const [isSimulatingDrive, setIsSimulatingDrive] = useState(false);
-  const [isBroadcastingGps, setIsBroadcastingGps] = useState(false);
   const [liveGpsIds, setLiveGpsIds] = useState([]);
   const [toastMsg, setToastMsg] = useState(null);
   const [goldenSec, setGoldenSec] = useState(0);
