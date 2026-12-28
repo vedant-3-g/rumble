@@ -15,8 +15,11 @@ import {
 
 const html = htm.bind(React.createElement);
 
-function VectorBaseLayer() {
+function VectorBaseLayer({ mapRef }) {
   const map = useMap();
+  useEffect(() => {
+    if (mapRef) mapRef.current = map;
+  }, [map, mapRef]);
   useEffect(() => {
     let glLayer = null;
     let cancelled = false;
@@ -630,6 +633,7 @@ function App() {
   const [holdProgress, setHoldProgress] = useState(0);
   const [isHolding, setIsHolding] = useState(false);
   const [isTriageOpen, setIsTriageOpen] = useState(false);
+  const mapRef = useRef(null);
   const lastSosTriggerRef = useRef(0);
   const triagePillRefs = useRef({});
   const [dbConnected, setDbConnected] = useState(false);
@@ -973,6 +977,47 @@ function App() {
     }, 30);
   };
 
+  const locateMe = () => {
+    const isDemo = typeof window !== 'undefined' && window.location.search.includes('demo=1');
+    const centerOn = (lat, lng, msg) => {
+      setPatientCoords([lat, lng]);
+      setLocationLabel('GPS Location');
+      setIsSimulatedPin(false);
+      if (mapRef.current) mapRef.current.flyTo([lat, lng], 16, { animate: true });
+      if (msg) showToast(msg);
+    };
+    if (!navigator.geolocation) {
+      if (isDemo) centerOn(patientCoords[0], patientCoords[1], 'Demo location centered');
+      else showToast('GPS unavailable on this device');
+      return;
+    }
+    const onSuccess = (pos) => centerOn(pos.coords.latitude, pos.coords.longitude, 'Centered on your live GPS');
+    const onFinalError = (err) => {
+      if (isDemo) {
+        centerOn(patientCoords[0], patientCoords[1], 'Centered on demo location');
+        return;
+      }
+      if (err?.code === 1) showToast('Location blocked — allow GPS or use HTTPS / ?demo=1');
+      else if (err?.code === 2) showToast('GPS unavailable indoors — try ?demo=1');
+      else showToast('GPS timed out — try moving near a window or ?demo=1');
+    };
+    navigator.geolocation.getCurrentPosition(
+      onSuccess,
+      (err) => {
+        if (err?.code === 2 || err?.code === 3) {
+          navigator.geolocation.getCurrentPosition(onSuccess, onFinalError, {
+            enableHighAccuracy: false,
+            timeout: 8000,
+            maximumAge: 10000
+          });
+        } else {
+          onFinalError(err);
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+    );
+  };
+
   const handleSosPointerMove = (e) => {
     if (!isHolding) return;
     const x = e.clientX;
@@ -1118,7 +1163,7 @@ function App() {
         scrollWheelZoom=${true}
         zoomControl=${false}
       >
-        <${VectorBaseLayer} />
+        <${VectorBaseLayer} mapRef=${mapRef} />
 
         ${allHospitals.map((hosp) => html`
           <${Marker}
@@ -1276,7 +1321,7 @@ function App() {
               type="button"
               className="recenter-btn hud-glass"
               aria-label="Recenter map"
-              onClick=${() => showToast('Map centered on your location')}
+              onClick=${locateMe}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F8FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3" />
