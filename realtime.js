@@ -23,13 +23,19 @@ export function subscribeDispatches(client, onUpdate) {
     .subscribe();
 }
 
-export async function upsertDriverLocation(client, { id, unit_label, lat, lng, status = 'available' }) {
+export async function upsertDriverLocation(
+  client,
+  { id, unit_label, driver_name = '', driver_phone = '', vehicle_number = '', lat, lng, status = 'available' }
+) {
   return client
     .from(REALTIME_CONFIG.tables.drivers)
     .upsert(
       {
         id,
         unit_label: unit_label || id,
+        driver_name,
+        driver_phone,
+        vehicle_number,
         lat,
         lng,
         status,

@@ -259,20 +259,23 @@ function createHospitalMarkerIcon(label) {
   });
 }
 
-function createStandbyAmbulanceIcon(label) {
+function createStandbyAmbulanceIcon(label, isStale = false) {
   return L.divIcon({
     className: 'custom-pin',
-    html: `<div class="standby-ambulance-marker" title="${label}">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CAA15B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10 17h4V5H2v12h3"/>
-        <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/>
-        <path d="M14 17h1"/>
-        <circle cx="7.5" cy="17.5" r="2.5"/>
-        <circle cx="17.5" cy="17.5" r="2.5"/>
-      </svg>
+    html: `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;opacity:${isStale ? 0.5 : 1};">
+      <div style="padding:2px 7px;border-radius:999px;background:rgba(11,18,22,0.88);border:1px solid rgba(255,255,255,0.16);color:#F5F8FA;font-size:10px;font-weight:700;white-space:nowrap;">${label}${isStale ? ' • stale' : ''}</div>
+      <div class="standby-ambulance-marker" title="${label}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CAA15B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 17h4V5H2v12h3"/>
+          <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/>
+          <path d="M14 17h1"/>
+          <circle cx="7.5" cy="17.5" r="2.5"/>
+          <circle cx="17.5" cy="17.5" r="2.5"/>
+        </svg>
+      </div>
     </div>`,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16]
+    iconSize: [120, 56],
+    iconAnchor: [60, 39]
   });
 }
 
@@ -595,6 +598,9 @@ function App() {
       upsertDriverLocation(supabase, {
         id: selectedDriverId,
         unit_label: selectedDriverId,
+        driver_name: unit?.driver_name || selectedDriverId,
+        driver_phone: unit?.driver_phone || '',
+        vehicle_number: unit?.vehicle_number || '',
         lat,
         lng,
         status: 'available'
@@ -1129,11 +1135,13 @@ function App() {
 
         ${ambulances.map((amb) => {
           const isLive = liveGpsIds.includes(amb.id);
+          const displayName = (amb.driver_name || '').trim() || amb.unit_label || amb.id;
+          const isStale = amb.updated_at ? (Date.now() - new Date(amb.updated_at).getTime() > 20000) : false;
           const icon = amb.status !== 'AVAILABLE'
-            ? createPillPinIcon('#38252C', '#FF8888', amb.id, true, 'radar-ring')
+            ? createPillPinIcon('#38252C', '#FF8888', displayName, true, 'radar-ring')
             : isLive
-            ? createLiveAmbulanceIcon(amb.id)
-            : createStandbyAmbulanceIcon(amb.id);
+            ? createLiveAmbulanceIcon(displayName)
+            : createStandbyAmbulanceIcon(displayName, isStale);
           return html`
           <${Marker}
             key=${amb.id}
