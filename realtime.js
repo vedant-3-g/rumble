@@ -39,11 +39,26 @@ export async function upsertDriverLocation(client, { id, unit_label, lat, lng, s
     );
 }
 
-export async function assignClosestDriver(client, { p_lat, p_lng, p_emergency_type }) {
+export async function assignClosestDriver(
+  client,
+  {
+    p_lat,
+    p_lng,
+    p_emergency_type,
+    p_patient_medical_id = '',
+    p_blood_group = '',
+    p_allergies = '',
+    p_medical_notes = ''
+  }
+) {
   return client.rpc('assign_closest_driver', {
     p_lat,
     p_lng,
-    p_emergency_type
+    p_emergency_type,
+    p_patient_medical_id,
+    p_blood_group,
+    p_allergies,
+    p_medical_notes
   });
 }
 

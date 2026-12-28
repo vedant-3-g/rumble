@@ -350,6 +350,7 @@ function loadPatientProfile() {
 function PatientProfileForm({ onSaved, onClose }) {
   const existing = loadPatientProfile() || {};
   const [form, setForm] = useState({
+    medicalId: existing.medicalId || 'MED-PNQ-4092',
     fullName: existing.fullName || '',
     address: existing.address || '',
     familyName: existing.familyName || '',
@@ -380,6 +381,11 @@ function PatientProfileForm({ onSaved, onClose }) {
         <p className="profile-sub">
           Shared automatically with the assigned ambulance & hospital when you trigger SOS.
         </p>
+
+        <label>
+          Medical ID *
+          <input required value=${form.medicalId} onInput=${update('medicalId')} placeholder="MED-PNQ-4092" />
+        </label>
 
         <label>
           Full Name *
@@ -894,6 +900,7 @@ function App() {
       status: 'ACTIVE',
       assigned_ambulance_id: nearest.id,
       assigned_hospital_id: nearestHosp.id,
+      patient_medical_id: patient?.medicalId || 'MED-PNQ-4092',
       patient_name: patient?.fullName || 'Unknown',
       patient_address: patient?.address || '',
       family_contact: {
@@ -913,7 +920,11 @@ function App() {
       const { data: rpcData, error: rpcErr } = await assignClosestDriver(supabase, {
         p_lat: currentCoords[0],
         p_lng: currentCoords[1],
-        p_emergency_type: triageType
+        p_emergency_type: triageType,
+        p_patient_medical_id: newEmergency.patient_medical_id,
+        p_blood_group: newEmergency.blood_group,
+        p_allergies: newEmergency.allergies,
+        p_medical_notes: newEmergency.allergies
       });
       if (!rpcErr && rpcData) {
         inserted = Array.isArray(rpcData) ? rpcData[0] : rpcData;
@@ -1538,6 +1549,27 @@ function App() {
                 <div className="emergency-divider"></div>
                 <div className="emergency-eta">${routeEtaMin} min</div>
                 <div style=${{ fontSize: '11px', color: '#AEBBC4' }}>Estimated travel time</div>
+                <div className="hosp-row" style=${{ background: '#162229', borderColor: '#34505B', marginTop: '10px' }}>
+                  <div className="hosp-top">
+                    <span style=${{ color: '#A4ECF2', fontWeight: 700, fontSize: '12px' }}>
+                      ${driverAssignedEmergency.patient_medical_id || 'MED-PNQ-4092'}
+                    </span>
+                    <button
+                      type="button"
+                      className="reset-demo-btn hud-glass"
+                      onClick=${() => {
+                        const id = driverAssignedEmergency.patient_medical_id || 'MED-PNQ-4092';
+                        navigator.clipboard?.writeText(id);
+                        showToast(`Copied ${id}`);
+                      }}
+                    >
+                      Copy ID
+                    </button>
+                  </div>
+                  <div className="section-sub" style=${{ marginBottom: 0 }}>
+                    Blood: ${driverAssignedEmergency.blood_group || 'N/A'} • Allergies: ${driverAssignedEmergency.allergies || 'None'}
+                  </div>
+                </div>
               </div>
               <div>
                 <div className="emergency-actions">
@@ -1628,7 +1660,9 @@ function App() {
                   <span className="display-eta">${routeEtaMin} min</span>
                 </div>
                 <div className="hosp-bottom">
-                  <span className="section-sub" style=${{ marginBottom: 0 }}>Unit: ${activeEmergency.assigned_ambulance_id}</span>
+                  <span className="section-sub" style=${{ marginBottom: 0 }}>
+                    Unit: ${activeEmergency.assigned_ambulance_id} • ${activeEmergency.patient_medical_id || 'MED-PNQ-4092'}
+                  </span>
                   <span className="status-pill red">CRITICAL</span>
                 </div>
               </div>
