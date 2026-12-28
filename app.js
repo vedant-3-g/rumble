@@ -589,6 +589,7 @@ function App() {
     setSelectedDriverId(id);
   };
   const [isBroadcastingGps, setIsBroadcastingGps] = useState(false);
+  const driverGpsRef = useRef(null);
   const [driverProfile, setDriverProfile] = useState(() => {
     try {
       const raw = localStorage.getItem('rumbleaid_driver_profile');
@@ -637,8 +638,8 @@ function App() {
     const sendHeartbeat = () => {
       const unit = ambulances.find((a) => a.id === selectedDriverId);
       if (unit && String(unit.status).toLowerCase() === 'busy') return;
-      const lat = unit?.lat ?? patientCoords[0];
-      const lng = unit?.lng ?? patientCoords[1];
+      const lat = driverGpsRef.current?.lat ?? unit?.lat ?? patientCoords[0];
+      const lng = driverGpsRef.current?.lng ?? unit?.lng ?? patientCoords[1];
       upsertDriverLocation(supabase, {
         id: selectedDriverId,
         unit_label: selectedDriverId,
