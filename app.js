@@ -155,7 +155,7 @@ const FALLBACK_HOSPITALS = [
 ];
 
 const FALLBACK_AMBULANCES = [
-  { id: 'ALS-01', driver_name: 'R. Deshmukh', type: 'ALS', lat: 18.5245, lng: 73.8485, status: 'AVAILABLE' },
+  { id: 'AMB-1', driver_name: '', unit_label: 'AMB-1', type: 'ALS', lat: 18.5245, lng: 73.8485, status: 'AVAILABLE' },
   { id: 'ALS-02', driver_name: 'S. Kulkarni', type: 'ALS', lat: 18.5310, lng: 73.8640, status: 'AVAILABLE' },
   { id: 'BLS-03', driver_name: 'A. Patil', type: 'BLS', lat: 18.5140, lng: 73.8590, status: 'AVAILABLE' },
   { id: 'ALS-04', driver_name: 'V. Joshi', type: 'ALS', lat: 18.5590, lng: 73.7868, status: 'AVAILABLE' },
@@ -735,7 +735,7 @@ function App() {
     if (!supabase) return;
     const [{ data: ambData, error: ambErr }, { data: hospData, error: hospErr }, { data: emgData }] =
       await Promise.all([
-        supabase.from('ambulances').select('*').order('id'),
+        supabase.from(REALTIME_CONFIG.tables.drivers).select('*').order('id'),
         supabase.from('hospitals').select('*').order('id'),
         supabase
           .from('emergencies')
