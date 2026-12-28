@@ -446,7 +446,7 @@ function ModeGate({ onSelectMode }) {
       title: 'Patient / SOS',
       desc: 'One-thumb emergency dispatch, live ambulance tracking & instant medical ID.',
       cta: 'ENTER SOS',
-      bg: './mode-sos.jpg',
+      bg: './1.png',
       mobileBg: './1.png',
       accent: 'sos',
       icon: html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`
@@ -457,7 +457,7 @@ function ModeGate({ onSelectMode }) {
       title: 'Ambulance Driver',
       desc: 'Accept dispatches, turn-by-turn routing & live arrival updates.',
       cta: 'START SHIFT',
-      bg: './mode-driver.jpg',
+      bg: './2.png',
       mobileBg: './2.png',
       accent: 'driver',
       icon: html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`
@@ -468,7 +468,7 @@ function ModeGate({ onSelectMode }) {
       title: 'Command Center',
       desc: 'Monitor fleet availability, triage alerts & hospital bed readiness.',
       cta: 'OPEN COMMAND',
-      bg: './mode-command.jpg',
+      bg: './3.png',
       mobileBg: './3.png',
       accent: 'command',
       icon: html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>`
