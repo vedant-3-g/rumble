@@ -1,12 +1,11 @@
 // Realtime DB configuration & hooks for RumbleAid multi-device dispatch
-// Plug in your live Supabase or Firebase Realtime DB endpoint here without touching UI components.
 
 export const REALTIME_CONFIG = {
-  url: 'https://YOUR_PROJECT.supabase.co',
-  anonKey: 'YOUR_SUPABASE_ANON_KEY',
+  url: 'https://trgqrxnrsfnksyogurkk.supabase.co',
+  anonKey: 'sb_publishable_wQkfEgK4VvyCkcekvdyCgQ_n-gFKBmO',
   tables: {
-    drivers: 'ambulances',
-    dispatches: 'emergencies'
+    drivers: 'drivers',
+    dispatches: 'dispatches'
   }
 };
 
@@ -24,11 +23,28 @@ export function subscribeDispatches(client, onUpdate) {
     .subscribe();
 }
 
-export async function upsertDriverLocation(client, { id, lat, lng, status = 'AVAILABLE' }) {
+export async function upsertDriverLocation(client, { id, unit_label, lat, lng, status = 'available' }) {
   return client
     .from(REALTIME_CONFIG.tables.drivers)
-    .update({ lat, lng, status, updated_at: new Date().toISOString() })
-    .eq('id', id);
+    .upsert(
+      {
+        id,
+        unit_label: unit_label || id,
+        lat,
+        lng,
+        status,
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: 'id' }
+    );
+}
+
+export async function assignClosestDriver(client, { p_lat, p_lng, p_emergency_type }) {
+  return client.rpc('assign_closest_driver', {
+    p_lat,
+    p_lng,
+    p_emergency_type
+  });
 }
 
 export async function createDispatch(client, payload) {

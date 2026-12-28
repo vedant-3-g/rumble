@@ -5,6 +5,13 @@ import L from 'leaflet';
 import '@maplibre/maplibre-gl-leaflet';
 import htm from 'htm';
 import { createClient } from '@supabase/supabase-js';
+import {
+  REALTIME_CONFIG,
+  subscribeDrivers,
+  subscribeDispatches,
+  upsertDriverLocation,
+  assignClosestDriver
+} from './realtime.js';
 
 const html = htm.bind(React.createElement);
 
@@ -101,10 +108,10 @@ function VectorBaseLayer() {
 
 const SUPABASE_URL =
   (typeof window !== 'undefined' && window.ENV?.VITE_SUPABASE_URL) ||
-  'https://trgqrxnrsfnksyogurkk.supabase.co';
+  REALTIME_CONFIG.url;
 const SUPABASE_KEY =
   (typeof window !== 'undefined' && window.ENV?.VITE_SUPABASE_ANON_KEY) ||
-  'sb_publishable_wQkfEgK4VvyCkcekvdyCgQ_n-gFKBmO';
+  REALTIME_CONFIG.anonKey;
 
 const hasValidSupabaseConfig =
   Boolean(SUPABASE_URL && SUPABASE_URL.startsWith('http')) &&
@@ -558,9 +565,9 @@ function App() {
   const [showHospitalsSheet, setShowHospitalsSheet] = useState(false);
   const [selectedDriverId, setSelectedDriverId] = useState(() => {
     try {
-      return localStorage.getItem('rumbleaid_driver_id') || 'ALS-01';
+      return localStorage.getItem('rumbleaid_driver_id') || 'AMB-1';
     } catch {
-      return 'ALS-01';
+      return 'AMB-1';
     }
   });
   const setDriverUnit = (id) => {
@@ -569,13 +576,40 @@ function App() {
     } catch {}
     setSelectedDriverId(id);
   };
+  // 2.5s Driver heartbeat to Supabase `drivers` (never overwrites 'busy' back to 'available')
+  useEffect(() => {
+    if (activeView !== 'Ambulance Driver' || !isBroadcastingGps) return;
+    const sendHeartbeat = () => {
+      const unit = ambulances.find((a) => a.id === selectedDriverId);
+      if (unit && String(unit.status).toLowerCase() === 'busy') return;
+      const lat = unit?.lat ?? patientCoords[0];
+      const lng = unit?.lng ?? patientCoords[1];
+      upsertDriverLocation(supabase, {
+        id: selectedDriverId,
+        unit_label: selectedDriverId,
+        lat,
+        lng,
+        status: 'available'
+      }).catch(() => {});
+    };
+    sendHeartbeat();
+    const timer = setInterval(sendHeartbeat, 2500);
+    return () => clearInterval(timer);
+  }, [activeView, isBroadcastingGps, selectedDriverId]);
+
   const setDemoDriverPreset = async (distKm, label) => {
     const dLat = distKm / 111.0;
     const lat = Number((patientCoords[0] + dLat).toFixed(5));
     const lng = Number(patientCoords[1].toFixed(5));
     setAmbulances((prev) => prev.map((a) => (a.id === selectedDriverId ? { ...a, lat, lng, status: 'AVAILABLE' } : a)));
     try {
-      await supabase.from('ambulances').update({ lat, lng, status: 'AVAILABLE' }).eq('id', selectedDriverId);
+      await upsertDriverLocation(supabase, {
+        id: selectedDriverId,
+        unit_label: selectedDriverId,
+        lat,
+        lng,
+        status: 'available'
+      });
     } catch {}
     showToast(`${selectedDriverId} moved to ${label} (${distKm} km)`);
   };
@@ -875,13 +909,22 @@ function App() {
 
     let inserted = null;
     try {
-      const { data, error } = await supabase.from('emergencies').insert(newEmergency).select().single();
-      if (error) {
-        console.error('SOS failed:', error);
+      const { data: rpcData, error: rpcErr } = await assignClosestDriver(supabase, {
+        p_lat: currentCoords[0],
+        p_lng: currentCoords[1],
+        p_emergency_type: triageType
+      });
+      if (!rpcErr && rpcData) {
+        inserted = Array.isArray(rpcData) ? rpcData[0] : rpcData;
       } else {
-        inserted = data;
+        const { data, error } = await supabase.from('emergencies').insert(newEmergency).select().single();
+        if (error) {
+          console.error('SOS failed:', error);
+        } else {
+          inserted = data;
+        }
+        await supabase.from('ambulances').update({ status: 'BUSY' }).eq('id', nearest.id);
       }
-      await supabase.from('ambulances').update({ status: 'BUSY' }).eq('id', nearest.id);
     } catch (err) {
       console.error('SOS failed:', err);
     }
@@ -1437,9 +1480,20 @@ function App() {
               </button>
             </div>
             <div style=${{ display: 'flex', gap: '6px', marginTop: '10px', flexWrap: 'wrap' }}>
-              <button type="button" className="reset-demo-btn hud-glass" onClick=${() => setDemoDriverPreset(0.4, 'Preset A')}>Preset A (~0.4 km)</button>
-              <button type="button" className="reset-demo-btn hud-glass" onClick=${() => setDemoDriverPreset(1.8, 'Preset B')}>Preset B (~1.8 km)</button>
-              <button type="button" className="reset-demo-btn hud-glass" onClick=${() => setDemoDriverPreset(4.2, 'Preset C')}>Preset C (~4.2 km)</button>
+              ${['AMB-1', 'AMB-2', 'AMB-3'].map((unitId) => html`
+                <button
+                  key=${unitId}
+                  type="button"
+                  className=${`reset-demo-btn hud-glass ${selectedDriverId === unitId ? 'is-active' : ''}`}
+                  style=${selectedDriverId === unitId ? { borderColor: '#22C55E', color: '#22C55E' } : {}}
+                  onClick=${() => setDriverUnit(unitId)}
+                >
+                  ${unitId}
+                </button>
+              `)}
+              <button type="button" className="reset-demo-btn hud-glass" onClick=${() => setDemoDriverPreset(0.4, 'NEAR')}>NEAR (~0.4 km)</button>
+              <button type="button" className="reset-demo-btn hud-glass" onClick=${() => setDemoDriverPreset(1.8, 'MID')}>MID (~1.8 km)</button>
+              <button type="button" className="reset-demo-btn hud-glass" onClick=${() => setDemoDriverPreset(4.2, 'FAR')}>FAR (~4.2 km)</button>
             </div>
             <div className="driver-divider"></div>
             <div className="hosp-bottom" style=${{ fontSize: '12px', fontWeight: 600 }}>
