@@ -589,6 +589,47 @@ function App() {
     setSelectedDriverId(id);
   };
   const [isBroadcastingGps, setIsBroadcastingGps] = useState(false);
+  const [driverProfile, setDriverProfile] = useState(() => {
+    try {
+      const raw = localStorage.getItem('rumbleaid_driver_profile');
+      return raw ? JSON.parse(raw) : { driver_name: '', driver_phone: '', vehicle_number: '' };
+    } catch {
+      return { driver_name: '', driver_phone: '', vehicle_number: '' };
+    }
+  });
+  const updateDriverProfile = (field, value) => {
+    setDriverProfile((prev) => {
+      const next = { ...prev, [field]: value };
+      try {
+        localStorage.setItem('rumbleaid_driver_profile', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+  const saveDriverProfile = async (e) => {
+    if (e) e.preventDefault();
+    const unit = ambulances.find((a) => a.id === selectedDriverId);
+    const lat = unit?.lat ?? patientCoords[0];
+    const lng = unit?.lng ?? patientCoords[1];
+    setAmbulances((prev) =>
+      prev.map((a) => (a.id === selectedDriverId ? { ...a, ...driverProfile } : a))
+    );
+    try {
+      await upsertDriverLocation(supabase, {
+        id: selectedDriverId,
+        unit_label: selectedDriverId,
+        driver_name: driverProfile.driver_name || selectedDriverId,
+        driver_phone: driverProfile.driver_phone || '',
+        vehicle_number: driverProfile.vehicle_number || '',
+        lat,
+        lng,
+        status: isBroadcastingGps ? 'available' : (unit?.status || 'available').toLowerCase()
+      });
+      showToast(`Saved profile for ${selectedDriverId}`);
+    } catch {
+      showToast(`Saved locally for ${selectedDriverId}`);
+    }
+  };
 
   // 2.5s Driver heartbeat to Supabase `drivers` (never overwrites 'busy' back to 'available')
   useEffect(() => {
@@ -601,9 +642,9 @@ function App() {
       upsertDriverLocation(supabase, {
         id: selectedDriverId,
         unit_label: selectedDriverId,
-        driver_name: unit?.driver_name || selectedDriverId,
-        driver_phone: unit?.driver_phone || '',
-        vehicle_number: unit?.vehicle_number || '',
+        driver_name: driverProfile.driver_name || unit?.driver_name || selectedDriverId,
+        driver_phone: driverProfile.driver_phone || unit?.driver_phone || '',
+        vehicle_number: driverProfile.vehicle_number || unit?.vehicle_number || '',
         lat,
         lng,
         status: 'available'
@@ -1516,6 +1557,38 @@ function App() {
             <div className="section-title">Driver console</div>
             <div className="section-sub" style=${{ marginBottom: 0 }}>Pune EMS • ${driverUnit?.id || 'ALS-01'}</div>
           </div>
+
+          <form className="solid-card" onSubmit=${saveDriverProfile} style=${{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div className="hosp-top">
+              <span style=${{ fontWeight: 700, color: '#F5F8FA' }}>Driver Profile (${selectedDriverId})</span>
+              <button type="submit" className="reset-demo-btn hud-glass" style=${{ borderColor: '#A4ECF2', color: '#A4ECF2' }}>
+                Save Profile
+              </button>
+            </div>
+            <div style=${{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+              <input
+                type="text"
+                placeholder="Driver Name (e.g. Rahul Patil)"
+                value=${driverProfile.driver_name}
+                onInput=${(e) => updateDriverProfile('driver_name', e.target.value)}
+                style=${{ background: '#0B1015', border: '1px solid #304149', borderRadius: '10px', padding: '9px 10px', color: '#F5F8FA', fontSize: '12px' }}
+              />
+              <input
+                type="tel"
+                placeholder="Phone (+91 98765 43210)"
+                value=${driverProfile.driver_phone}
+                onInput=${(e) => updateDriverProfile('driver_phone', e.target.value)}
+                style=${{ background: '#0B1015', border: '1px solid #304149', borderRadius: '10px', padding: '9px 10px', color: '#F5F8FA', fontSize: '12px' }}
+              />
+            </div>
+            <input
+              type="text"
+              placeholder="Vehicle Number (e.g. MH-12-EM-108)"
+              value=${driverProfile.vehicle_number}
+              onInput=${(e) => updateDriverProfile('vehicle_number', e.target.value)}
+              style=${{ background: '#0B1015', border: '1px solid #304149', borderRadius: '10px', padding: '9px 10px', color: '#F5F8FA', fontSize: '12px' }}
+            />
+          </form>
 
           <div className="driver-broadcast-card">
             <div className="hosp-top">
