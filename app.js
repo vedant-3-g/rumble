@@ -1220,7 +1220,9 @@ function App() {
           <//>
         `)}
 
-        ${ambulances.map((amb) => {
+        ${ambulances
+          .filter((amb) => String(amb.status || '').toLowerCase() !== 'offline')
+          .map((amb) => {
           const isLive = liveGpsIds.includes(amb.id);
           const displayName = (amb.driver_name || '').trim() || amb.unit_label || amb.id;
           const updatedMs = amb.updated_at ? new Date(amb.updated_at).getTime() : NaN;
@@ -1617,7 +1619,20 @@ function App() {
                 type="button"
                 aria-label="Toggle live GPS broadcast"
                 className=${`driver-toggle ${isBroadcastingGps ? 'on' : 'off'}`}
-                onClick=${() => setIsBroadcastingGps((v) => !v)}
+                onClick=${async () => {
+                  const next = !isBroadcastingGps;
+                  setIsBroadcastingGps(next);
+                  if (!next) {
+                    setAmbulances((prev) =>
+                      prev.map((a) => (a.id === selectedDriverId ? { ...a, status: 'offline' } : a))
+                    );
+                    const { error } = await supabase
+                      .from(REALTIME_CONFIG.tables.drivers)
+                      .update({ status: 'offline', updated_at: new Date().toISOString() })
+                      .eq('id', selectedDriverId);
+                    if (error) console.error('Failed to go offline:', error);
+                  }
+                }}
               >
                 <span className="driver-toggle-thumb"></span>
               </button>
