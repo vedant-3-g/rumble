@@ -610,8 +610,8 @@ function App() {
   const saveDriverProfile = async (e) => {
     if (e) e.preventDefault();
     const unit = ambulances.find((a) => a.id === selectedDriverId);
-    const lat = unit?.lat ?? patientCoords[0];
-    const lng = unit?.lng ?? patientCoords[1];
+    const lat = driverGpsRef.current?.lat ?? unit?.lat ?? patientCoords[0];
+    const lng = driverGpsRef.current?.lng ?? unit?.lng ?? patientCoords[1];
     setAmbulances((prev) =>
       prev.map((a) => (a.id === selectedDriverId ? { ...a, ...driverProfile } : a))
     );
@@ -1224,8 +1224,9 @@ function App() {
           const isLive = liveGpsIds.includes(amb.id);
           const displayName = (amb.driver_name || '').trim() || amb.unit_label || amb.id;
           const isStale = amb.updated_at ? (Date.now() - new Date(amb.updated_at).getTime() > 20000) : false;
-          const icon = amb.status !== 'AVAILABLE'
-            ? createPillPinIcon('#38252C', '#FF8888', displayName, true, 'radar-ring')
+          const statusUpper = String(amb.status || 'AVAILABLE').toUpperCase();
+          const icon = statusUpper !== 'AVAILABLE'
+            ? createStandbyAmbulanceIcon(displayName, isStale)
             : isLive
             ? createLiveAmbulanceIcon(displayName)
             : createStandbyAmbulanceIcon(displayName, isStale);
