@@ -1250,7 +1250,12 @@ function App() {
         `)}
 
         ${ambulances
-          .filter((amb) => String(amb.status || '').toLowerCase() !== 'offline')
+          .filter((amb) => {
+            if (String(amb.status || '').toLowerCase() === 'offline') return false;
+            const updatedMs = amb.updated_at ? new Date(amb.updated_at).getTime() : NaN;
+            if (Number.isFinite(updatedMs) && (Date.now() - updatedMs > 45000)) return false;
+            return true;
+          })
           .map((amb) => {
           const isLive = liveGpsIds.includes(amb.id);
           const displayName = (amb.driver_name || '').trim() || amb.unit_label || amb.id;
