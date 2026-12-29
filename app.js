@@ -635,10 +635,12 @@ function App() {
 
   // 2.5s Driver heartbeat to Supabase `drivers` (never overwrites 'busy' back to 'available')
   useEffect(() => {
-    isAmbulanceActive = activeView === 'Ambulance Driver' && isBroadcastingGps;
-    if (!isAmbulanceActive) return;
+    let cancelled = false;
+    const active = activeView === 'Ambulance Driver' && isBroadcastingGps;
+    isAmbulanceActive = active;
+    if (!active) return () => { cancelled = true; isAmbulanceActive = false; };
     const sendHeartbeat = () => {
-      if (!isAmbulanceActive) return;
+      if (cancelled || !isAmbulanceActive) return;
       const unit = ambulances.find((a) => a.id === selectedDriverId);
       if (unit && String(unit.status).toLowerCase() === 'busy') return;
       const lat = driverGpsRef.current?.lat ?? unit?.lat ?? patientCoords[0];
@@ -656,7 +658,11 @@ function App() {
     };
     sendHeartbeat();
     const timer = setInterval(sendHeartbeat, 2500);
-    return () => clearInterval(timer);
+    return () => {
+      cancelled = true;
+      isAmbulanceActive = false;
+      clearInterval(timer);
+    };
   }, [activeView, isBroadcastingGps, selectedDriverId]);
 
   // 2.5s live poll + visibilitychange sync for Command & SOS maps
@@ -664,9 +670,10 @@ function App() {
     const syncDrivers = async () => {
       try {
         const { data } = await supabase.from(REALTIME_CONFIG.tables.drivers).select('*').order('id');
-        if (data && data.length > 0) setAmbulances(data);
+        if (Array.isArray(data)) setAmbulances(data);
       } catch {}
     };
+    syncDrivers();
     const poll = setInterval(syncDrivers, 2500);
     const onVisible = () => {
       if (document.visibilityState === 'visible') syncDrivers();
