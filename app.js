@@ -14,6 +14,7 @@ import {
 } from './realtime.js';
 
 const html = htm.bind(React.createElement);
+let isAmbulanceActive = false;
 
 function VectorBaseLayer({ mapRef }) {
   const map = useMap();
@@ -634,8 +635,10 @@ function App() {
 
   // 2.5s Driver heartbeat to Supabase `drivers` (never overwrites 'busy' back to 'available')
   useEffect(() => {
-    if (activeView !== 'Ambulance Driver' || !isBroadcastingGps) return;
+    isAmbulanceActive = activeView === 'Ambulance Driver' && isBroadcastingGps;
+    if (!isAmbulanceActive) return;
     const sendHeartbeat = () => {
+      if (!isAmbulanceActive) return;
       const unit = ambulances.find((a) => a.id === selectedDriverId);
       if (unit && String(unit.status).toLowerCase() === 'busy') return;
       const lat = driverGpsRef.current?.lat ?? unit?.lat ?? patientCoords[0];
@@ -1621,16 +1624,25 @@ function App() {
                 className=${`driver-toggle ${isBroadcastingGps ? 'on' : 'off'}`}
                 onClick=${async () => {
                   const next = !isBroadcastingGps;
+                  isAmbulanceActive = next;
                   setIsBroadcastingGps(next);
                   if (!next) {
                     setAmbulances((prev) =>
                       prev.map((a) => (a.id === selectedDriverId ? { ...a, status: 'offline' } : a))
                     );
-                    const { error } = await supabase
+                    const { data, error } = await supabase
                       .from(REALTIME_CONFIG.tables.drivers)
                       .update({ status: 'offline', updated_at: new Date().toISOString() })
-                      .eq('id', selectedDriverId);
-                    if (error) console.error('Failed to go offline:', error);
+                      .eq('id', selectedDriverId)
+                      .select();
+                    if (error) {
+                      console.error('Failed to go offline:', error);
+                      showToast(`Offline failed: ${error.message}`);
+                    } else if (!data || data.length === 0) {
+                      showToast(`0 rows updated for ${selectedDriverId}`);
+                    } else {
+                      showToast(`Status: OFFLINE saved (${selectedDriverId})`);
+                    }
                   }
                 }}
               >
