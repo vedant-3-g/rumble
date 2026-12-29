@@ -1059,33 +1059,29 @@ function App() {
     };
     if (!navigator.geolocation) {
       if (isDemo) centerOn(patientCoords[0], patientCoords[1], 'Demo location centered');
-      else showToast('GPS unavailable on this device');
+      else showToast('Geolocation is not supported on this browser');
       return;
     }
-    const onSuccess = (pos) => centerOn(pos.coords.latitude, pos.coords.longitude, 'Centered on your live GPS');
+    const onSuccess = (pos) => centerOn(pos.coords.latitude, pos.coords.longitude, 'Location updated');
     const onFinalError = (err) => {
       if (isDemo) {
         centerOn(patientCoords[0], patientCoords[1], 'Centered on demo location');
         return;
       }
-      if (err?.code === 1) showToast('Location blocked — allow GPS or use HTTPS / ?demo=1');
-      else if (err?.code === 2) showToast('GPS unavailable indoors — try ?demo=1');
-      else showToast('GPS timed out — try moving near a window or ?demo=1');
+      if (err?.code === 1) showToast('Location permission denied — allow in browser settings');
+      else if (err?.code === 2) showToast('Location unavailable — turn on GPS');
+      else showToast('Location request timed out');
     };
     navigator.geolocation.getCurrentPosition(
       onSuccess,
-      (err) => {
-        if (err?.code === 2 || err?.code === 3) {
-          navigator.geolocation.getCurrentPosition(onSuccess, onFinalError, {
-            enableHighAccuracy: false,
-            timeout: 8000,
-            maximumAge: 10000
-          });
-        } else {
-          onFinalError(err);
-        }
+      () => {
+        navigator.geolocation.getCurrentPosition(onSuccess, onFinalError, {
+          enableHighAccuracy: false,
+          timeout: 10000,
+          maximumAge: 60000
+        });
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 }
     );
   };
 
