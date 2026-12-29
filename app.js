@@ -1223,7 +1223,10 @@ function App() {
         ${ambulances.map((amb) => {
           const isLive = liveGpsIds.includes(amb.id);
           const displayName = (amb.driver_name || '').trim() || amb.unit_label || amb.id;
-          const isStale = amb.updated_at ? (Date.now() - new Date(amb.updated_at).getTime() > 20000) : false;
+          const updatedMs = amb.updated_at ? new Date(amb.updated_at).getTime() : NaN;
+          const ageSeconds = Number.isFinite(updatedMs) ? Math.round((Date.now() - updatedMs) / 1000) : 0;
+          const isStale = Number.isFinite(updatedMs) ? (Date.now() - updatedMs > 45000) : false;
+          console.log(amb.id, ageSeconds, isStale);
           const statusUpper = String(amb.status || 'AVAILABLE').toUpperCase();
           const icon = statusUpper !== 'AVAILABLE'
             ? createStandbyAmbulanceIcon(displayName, isStale)
