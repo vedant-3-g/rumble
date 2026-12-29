@@ -659,6 +659,25 @@ function App() {
     return () => clearInterval(timer);
   }, [activeView, isBroadcastingGps, selectedDriverId]);
 
+  // 2.5s live poll + visibilitychange sync for Command & SOS maps
+  useEffect(() => {
+    const syncDrivers = async () => {
+      try {
+        const { data } = await supabase.from(REALTIME_CONFIG.tables.drivers).select('*').order('id');
+        if (data && data.length > 0) setAmbulances(data);
+      } catch {}
+    };
+    const poll = setInterval(syncDrivers, 2500);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') syncDrivers();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(poll);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
+
   const setDemoDriverPreset = async (distKm, label) => {
     const dLat = distKm / 111.0;
     const lat = Number((patientCoords[0] + dLat).toFixed(5));
