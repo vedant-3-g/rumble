@@ -625,7 +625,7 @@ function App() {
         vehicle_number: driverProfile.vehicle_number || '',
         lat,
         lng,
-        status: isBroadcastingGps ? 'available' : (unit?.status || 'available').toLowerCase()
+        status: isBroadcastingGps ? 'available' : 'offline'
       });
       showToast(`Saved profile for ${selectedDriverId}`);
     } catch {
@@ -1253,7 +1253,7 @@ function App() {
           .filter((amb) => {
             if (String(amb.status || '').toLowerCase() === 'offline') return false;
             const updatedMs = amb.updated_at ? new Date(amb.updated_at).getTime() : NaN;
-            if (Number.isFinite(updatedMs) && (Date.now() - updatedMs > 45000)) return false;
+            if (Number.isFinite(updatedMs) && (Date.now() - updatedMs > 10000)) return false;
             return true;
           })
           .map((amb) => {
