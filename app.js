@@ -1373,11 +1373,13 @@ function App() {
     <div className="app-shell">
       ${!lockedRole && html`<${ModeGate} onSelectMode=${lockRole} />`}
       <header className="top-bar">
-        <div className="brand-title">
-          <div className=${`brand-mark ${activeView !== 'Patient SOS' ? 'compact' : ''}`}>
-            <img src="./chopper.jpg" alt="RumbleAid" className="brand-mark-img" />
+        <div className="rumble-header">
+          <div className="brand-logo" aria-hidden="true">🚑</div>
+          <div className="brand-info">
+            <div className="brand-name">Rumble<span>Aid</span><span className="heartbeat">〰</span></div>
+            <div className="brand-tagline">HELP. REACH. SAVE.</div>
           </div>
-          <span>RumbleAid</span>
+          <div className="location-badge">📍 PUNE</div>
         </div>
         <div className="header-right">
           ${activeView === 'Patient SOS' && html`

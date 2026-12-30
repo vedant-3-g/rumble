@@ -2362,3 +2362,60 @@ body:has(.mode-gate) [class*="gps-"] {
   object-position: center !important;
   opacity: 1 !important;
 }
+
+.rumble-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: rgba(5, 12, 23, 0.92);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 22px;
+  width: fit-content;
+}
+
+.brand-logo {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #142b40;
+  border: 2px solid #329acb;
+  font-size: 32px;
+}
+
+.brand-name {
+  font-size: 27px;
+  font-weight: 800;
+  color: white;
+  white-space: nowrap;
+}
+
+.brand-name span:first-child {
+  color: #ff3659;
+}
+
+.heartbeat {
+  color: #ff3659;
+  margin-left: 5px;
+}
+
+.brand-tagline {
+  color: #b9c2d0;
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-top: 3px;
+}
+
+.location-badge {
+  border: 2px solid #283b50;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 25px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
