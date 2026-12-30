@@ -511,12 +511,17 @@ function ModeGate({ onSelectMode }) {
       <div className="mode-scrim" aria-hidden="true"></div>
 
       <div className="mode-gate-shell">
-        <header className="mode-brand-pill">
-          <div className="mode-brand-mark">
-            <img src="./chopper.jpg" alt="RumbleAid" className="brand-mark-img" />
+        <header className="rumble-header-left">
+          <img src="/chopper.jpg" alt="RumbleAid" className="brand-avatar" />
+          <div className="brand-info">
+            <div className="brand-name-row">
+              <span className="brand-name">Rumble<span className="brand-accent">Aid</span></span>
+              <svg className="brand-heartbeat" viewBox="0 0 36 16" fill="none" aria-hidden="true">
+                <path d="M1 9H8L11.5 2L16.5 14L20.5 6L23 9H35" stroke="#ff3659" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <div className="brand-tagline">HELP. REACH. SAVE.</div>
           </div>
-          <span className="mode-brand-name">RumbleAid</span>
-          <span className="mode-brand-region">PUNE</span>
         </header>
 
         <section className="mode-hero-right" aria-live="polite">
