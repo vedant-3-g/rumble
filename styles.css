@@ -2553,3 +2553,8 @@ body:has(.mode-gate) [class*="gps-"] {
 .location-badge {
   box-shadow: 0 2px 8px rgba(5, 12, 23, 0.45);
 }
+
+.brand-tagline {
+  color: #0b0f17 !important;
+  text-shadow: none !important;
+}
