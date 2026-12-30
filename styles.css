@@ -2583,3 +2583,14 @@ body:has(.mode-gate) [class*="gps-"] {
     bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+.sos-stage {
+  margin-top: auto;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 680px) {
+  .sos-stage {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
