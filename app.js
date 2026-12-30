@@ -639,12 +639,11 @@ function App() {
     const active = activeView === 'Ambulance Driver' && isBroadcastingGps;
     isAmbulanceActive = active;
     if (!active) return () => { cancelled = true; isAmbulanceActive = false; };
-    const sendHeartbeat = () => {
+    const pushLiveCoords = (lat, lng) => {
       if (cancelled || !isAmbulanceActive) return;
+      driverGpsRef.current = { lat, lng };
       const unit = ambulances.find((a) => a.id === selectedDriverId);
       if (unit && String(unit.status).toLowerCase() === 'busy') return;
-      const lat = driverGpsRef.current?.lat ?? unit?.lat ?? patientCoords[0];
-      const lng = driverGpsRef.current?.lng ?? unit?.lng ?? patientCoords[1];
       upsertDriverLocation(supabase, {
         id: selectedDriverId,
         unit_label: selectedDriverId,
@@ -656,12 +655,46 @@ function App() {
         status: 'available'
       }).catch(() => {});
     };
+
+    const sendHeartbeat = () => {
+      if (cancelled || !isAmbulanceActive) return;
+      if (!driverGpsRef.current) return; // Never send fake/default Karvenagar coords!
+      pushLiveCoords(driverGpsRef.current.lat, driverGpsRef.current.lng);
+    };
+
+    let watchId = null;
+    if (navigator.geolocation) {
+      const onPos = (pos) => pushLiveCoords(pos.coords.latitude, pos.coords.longitude);
+      const onErr = (err) => {
+        if (!cancelled) showToast(err?.message || 'Driver GPS unavailable');
+      };
+      navigator.geolocation.getCurrentPosition(
+        onPos,
+        () => {
+          navigator.geolocation.getCurrentPosition(onPos, onErr, {
+            enableHighAccuracy: false,
+            timeout: 10000,
+            maximumAge: 60000
+          });
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 }
+      );
+      watchId = navigator.geolocation.watchPosition(onPos, onErr, {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 5000
+      });
+    } else {
+      showToast('Geolocation is not supported on this browser');
+    }
+
     sendHeartbeat();
     const timer = setInterval(sendHeartbeat, 2500);
     return () => {
       cancelled = true;
       isAmbulanceActive = false;
       clearInterval(timer);
+      if (watchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
     };
   }, [activeView, isBroadcastingGps, selectedDriverId]);
 
