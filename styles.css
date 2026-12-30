@@ -2558,3 +2558,22 @@ body:has(.mode-gate) [class*="gps-"] {
   color: #0b0f17 !important;
   text-shadow: none !important;
 }
+
+.brand-avatar {
+  width: 52px;
+  height: 52px;
+}
+
+.brand-name {
+  font-size: 26px;
+}
+
+.brand-heartbeat {
+  width: 34px;
+  height: 17px;
+}
+
+.brand-tagline {
+  font-size: 11px;
+  letter-spacing: 2.6px;
+}
