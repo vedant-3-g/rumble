@@ -1372,32 +1372,41 @@ function App() {
 
     <div className="app-shell">
       ${!lockedRole && html`<${ModeGate} onSelectMode=${lockRole} />`}
-      <header className="top-bar">
-        <div className="rumble-header">
-          <div className="brand-logo" aria-hidden="true">🚑</div>
+      <header className="rumble-header">
+        <div className="rumble-header-left">
+          <img src="/chopper.jpg" alt="RumbleAid" className="brand-avatar" />
           <div className="brand-info">
-            <div className="brand-name">Rumble<span>Aid</span><span className="heartbeat">〰</span></div>
+            <div className="brand-name-row">
+              <span className="brand-name">Rumble<span className="brand-accent">Aid</span></span>
+              <svg className="brand-heartbeat" viewBox="0 0 36 16" fill="none" aria-hidden="true">
+                <path d="M1 9H8L11.5 2L16.5 14L20.5 6L23 9H35" stroke="#ff3659" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
             <div className="brand-tagline">HELP. REACH. SAVE.</div>
           </div>
-          <div className="location-badge">📍 PUNE</div>
+          <div className="location-badge">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" />
+            </svg>
+            <span>PUNE</span>
+          </div>
         </div>
-        <div className="header-right">
+        <div className="rumble-header-right">
           ${activeView === 'Patient SOS' && html`
-            <button
-              type="button"
-              className="reset-demo-btn hud-glass"
-              onClick=${() => setShowProfileModal(true)}
-            >
-              Medical ID
+            <button type="button" className="header-icon-btn" aria-label="Medical ID" onClick=${() => setShowProfileModal(true)} title="Medical ID">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 01-3.46 0" />
+              </svg>
+              <span className="notif-dot"></span>
             </button>
           `}
-          <button
-            type="button"
-            className="reset-demo-btn hud-glass"
-            onClick=${resetRole}
-            title="Switch App Mode"
-          >
-            Switch Mode
+          <button type="button" className="header-icon-btn" aria-label="Switch Mode" onClick=${resetRole} title="Switch Mode">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <circle cx="12" cy="5" r="2" />
+              <circle cx="12" cy="12" r="2" />
+              <circle cx="12" cy="19" r="2" />
+            </svg>
           </button>
         </div>
       </header>
