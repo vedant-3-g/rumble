@@ -1393,20 +1393,21 @@ function App() {
         </div>
         <div className="rumble-header-right">
           ${activeView === 'Patient SOS' && html`
-            <button type="button" className="header-icon-btn" aria-label="Medical ID" onClick=${() => setShowProfileModal(true)} title="Medical ID">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 01-3.46 0" />
-              </svg>
-              <span className="notif-dot"></span>
+            <button
+              type="button"
+              className="reset-demo-btn hud-glass"
+              onClick=${() => setShowProfileModal(true)}
+            >
+              Medical ID
             </button>
           `}
-          <button type="button" className="header-icon-btn" aria-label="Switch Mode" onClick=${resetRole} title="Switch Mode">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-              <circle cx="12" cy="5" r="2" />
-              <circle cx="12" cy="12" r="2" />
-              <circle cx="12" cy="19" r="2" />
-            </svg>
+          <button
+            type="button"
+            className="reset-demo-btn hud-glass"
+            onClick=${resetRole}
+            title="Switch App Mode"
+          >
+            Switch Mode
           </button>
         </div>
       </header>
