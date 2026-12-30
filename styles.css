@@ -2577,3 +2577,9 @@ body:has(.mode-gate) [class*="gps-"] {
   font-size: 11px;
   letter-spacing: 2.6px;
 }
+
+@media (max-width: 680px) {
+  .sos-stage {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
