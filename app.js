@@ -1297,7 +1297,7 @@ function App() {
           })
           .map((amb) => {
           const isLive = liveGpsIds.includes(amb.id);
-          const displayName = (amb.driver_name || '').trim() || amb.unit_label || amb.id;
+          const displayName = (amb.driver_name || amb.name || '').trim() || amb.unit_label || amb.id;
           const updatedMs = amb.updated_at ? new Date(amb.updated_at).getTime() : NaN;
           const ageSeconds = Number.isFinite(updatedMs) ? Math.round((Date.now() - updatedMs) / 1000) : 0;
           const isStale = Number.isFinite(updatedMs) ? (Date.now() - updatedMs > 45000) : false;
@@ -1315,8 +1315,8 @@ function App() {
             icon=${icon}
           >
             <${Popup}>
-              <strong>${amb.id} (${amb.type})${isLive ? ' • LIVE GPS' : ''}</strong><br />
-              Driver: ${amb.driver_name}<br />
+              <strong>${displayName} (${amb.type || 'ALS'})${isLive ? ' • LIVE GPS' : ''}</strong><br />
+              Driver: ${amb.driver_name || amb.name || displayName}<br />
               Status: ${amb.status}
             <//>
           <//>
