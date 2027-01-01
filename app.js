@@ -1291,6 +1291,9 @@ function App() {
         ${ambulances
           .filter((amb) => {
             if (String(amb.status || '').toLowerCase() === 'offline') return false;
+            const lat = Number(amb.lat);
+            const lng = Number(amb.lng);
+            if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat === 0 || lng === 0) return false;
             const updatedMs = amb.updated_at ? new Date(amb.updated_at).getTime() : NaN;
             if (Number.isFinite(updatedMs) && (Date.now() - updatedMs > 10000)) return false;
             return true;
