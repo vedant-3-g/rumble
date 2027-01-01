@@ -1105,7 +1105,12 @@ function App() {
       else showToast('Geolocation is not supported on this browser');
       return;
     }
-    const onSuccess = (pos) => centerOn(pos.coords.latitude, pos.coords.longitude, 'Location updated');
+    const onSuccess = (pos) => {
+      const lat = Number(pos.coords.latitude);
+      const lng = Number(pos.coords.longitude);
+      console.log('GEO_DEBUG:', { lat, lng, source: 'locateMe' });
+      centerOn(lat, lng, 'Location updated');
+    };
     const onFinalError = (err) => {
       if (isDemo) {
         centerOn(patientCoords[0], patientCoords[1], 'Centered on demo location');
@@ -1311,6 +1316,7 @@ function App() {
             : isLive
             ? createLiveAmbulanceIcon(displayName)
             : createStandbyAmbulanceIcon(displayName, isStale);
+          console.log('GEO_DEBUG:', { lat: Number(amb.lat), lng: Number(amb.lng), source: `marker:${amb.id}` });
           return html`
           <${Marker}
             key=${amb.id}
