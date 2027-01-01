@@ -756,6 +756,7 @@ function App() {
   const [isHolding, setIsHolding] = useState(false);
   const [isTriageOpen, setIsTriageOpen] = useState(false);
   const mapRef = useRef(null);
+  const locateInFlightRef = useRef(false);
   const lastSosTriggerRef = useRef(0);
   const triagePillRefs = useRef({});
   const [dbConnected, setDbConnected] = useState(false);
@@ -1110,8 +1111,11 @@ function App() {
   };
 
   const locateMe = () => {
+    if (locateInFlightRef.current) return;
+    locateInFlightRef.current = true;
     const isDemo = typeof window !== 'undefined' && window.location.search.includes('demo=1');
     const centerOn = (lat, lng, msg) => {
+      locateInFlightRef.current = false;
       setPatientCoords([lat, lng]);
       setLocationLabel('GPS Location');
       setIsSimulatedPin(false);
@@ -1120,16 +1124,19 @@ function App() {
     };
     if (!navigator.geolocation) {
       if (isDemo) centerOn(patientCoords[0], patientCoords[1], 'Demo location centered');
-      else showToast('Geolocation is not supported on this browser');
+      else {
+        locateInFlightRef.current = false;
+        showToast('Geolocation is not supported on this browser');
+      }
       return;
     }
     const onSuccess = (pos) => {
       const lat = Number(pos.coords.latitude);
       const lng = Number(pos.coords.longitude);
-      console.log('GEO_DEBUG:', { lat, lng, source: 'locateMe' });
       centerOn(lat, lng, 'Location updated');
     };
     const onFinalError = (err) => {
+      locateInFlightRef.current = false;
       if (isDemo) {
         centerOn(patientCoords[0], patientCoords[1], 'Centered on demo location');
         return;
@@ -1327,14 +1334,12 @@ function App() {
           const updatedMs = amb.updated_at ? new Date(amb.updated_at).getTime() : NaN;
           const ageSeconds = Number.isFinite(updatedMs) ? Math.round((Date.now() - updatedMs) / 1000) : 0;
           const isStale = Number.isFinite(updatedMs) ? (Date.now() - updatedMs > 45000) : false;
-          console.log(amb.id, ageSeconds, isStale);
           const statusUpper = String(amb.status || 'AVAILABLE').toUpperCase();
           const icon = statusUpper !== 'AVAILABLE'
             ? createStandbyAmbulanceIcon(displayName, isStale)
             : isLive
             ? createLiveAmbulanceIcon(displayName)
             : createStandbyAmbulanceIcon(displayName, isStale);
-          console.log('GEO_DEBUG:', { lat: Number(amb.lat), lng: Number(amb.lng), source: `marker:${amb.id}` });
           return html`
           <${Marker}
             key=${amb.id}
