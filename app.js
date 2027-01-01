@@ -601,6 +601,7 @@ function App() {
   };
   const [isBroadcastingGps, setIsBroadcastingGps] = useState(false);
   const driverGpsRef = useRef(null);
+  const driverProfileRef = useRef(null);
   const [driverProfile, setDriverProfile] = useState(() => {
     try {
       const raw = localStorage.getItem('rumbleaid_driver_profile');
@@ -612,6 +613,7 @@ function App() {
   const updateDriverProfile = (field, value) => {
     setDriverProfile((prev) => {
       const next = { ...prev, [field]: value };
+      driverProfileRef.current = next;
       try {
         localStorage.setItem('rumbleaid_driver_profile', JSON.stringify(next));
       } catch {}
@@ -654,10 +656,16 @@ function App() {
       driverGpsRef.current = { lat, lng };
       const unit = ambulances.find((a) => a.id === selectedDriverId);
       if (unit && String(unit.status).toLowerCase() === 'busy') return;
+      const latestName =
+        driverProfileRef.current?.driver_name ||
+        (typeof localStorage !== 'undefined' ? localStorage.getItem('rumble_driver_name') : '') ||
+        driverProfile.driver_name ||
+        unit?.driver_name ||
+        selectedDriverId;
       upsertDriverLocation(supabase, {
         id: selectedDriverId,
         unit_label: selectedDriverId,
-        driver_name: driverProfile.driver_name || unit?.driver_name || selectedDriverId,
+        driver_name: latestName,
         driver_phone: driverProfile.driver_phone || unit?.driver_phone || '',
         vehicle_number: driverProfile.vehicle_number || unit?.vehicle_number || '',
         lat,
@@ -850,21 +858,31 @@ function App() {
     }
 
     let watchId = null;
+    let hasPatientGpsFix = false;
     if (navigator.geolocation) {
       const onPos = (pos) => {
+        hasPatientGpsFix = true;
         setPatientCoords([pos.coords.latitude, pos.coords.longitude]);
         setLocationLabel('Your Location');
         setIsSimulatedPin(false);
       };
+      const onFallback = () => {
+        if (hasPatientGpsFix) return;
+        setPatientCoords([18.4529, 73.8652]);
+        setLocationLabel('Patient Pin (Drag to Move)');
+        setIsSimulatedPin(true);
+        showToast('GPS unavailable — drag Patient Pin to test any Pune spot');
+      };
       navigator.geolocation.getCurrentPosition(
         onPos,
         () => {
-          setPatientCoords([18.4529, 73.8652]);
-          setLocationLabel('Patient Pin (Drag to Move)');
-          setIsSimulatedPin(true);
-          showToast('GPS unavailable — drag Patient Pin to test any Pune spot');
+          navigator.geolocation.getCurrentPosition(onPos, onFallback, {
+            enableHighAccuracy: false,
+            timeout: 10000,
+            maximumAge: 60000
+          });
         },
-        { timeout: 3000 }
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 }
       );
       watchId = navigator.geolocation.watchPosition(onPos, () => {}, {
         enableHighAccuracy: true,
@@ -1320,7 +1338,7 @@ function App() {
           return html`
           <${Marker}
             key=${amb.id}
-            position=${[amb.lat, amb.lng]}
+            position=${[Number(amb.lat), Number(amb.lng)]}
             icon=${icon}
           >
             <${Popup}>
