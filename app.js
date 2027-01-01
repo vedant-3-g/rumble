@@ -583,9 +583,14 @@ function App() {
   const [showHospitalsSheet, setShowHospitalsSheet] = useState(false);
   const [selectedDriverId, setSelectedDriverId] = useState(() => {
     try {
-      return localStorage.getItem('rumbleaid_driver_id') || 'AMB-1';
+      let id = localStorage.getItem('rumbleaid_driver_id');
+      if (!id) {
+        id = 'AMB-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+        localStorage.setItem('rumbleaid_driver_id', id);
+      }
+      return id;
     } catch {
-      return 'AMB-1';
+      return 'AMB-' + Math.random().toString(36).slice(2, 7).toUpperCase();
     }
   });
   const setDriverUnit = (id) => {
