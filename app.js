@@ -249,6 +249,21 @@ function createLiveAmbulanceIcon(label) {
   });
 }
 
+function createPatientPersonIcon() {
+  return L.divIcon({
+    className: 'custom-pin',
+    html: `<div style="position:relative;width:34px;height:34px;border-radius:999px;background:radial-gradient(circle at 35% 30%,#38BDF8 0%,#2563EB 70%,#1D4ED8 100%);border:2px solid rgba(255,255,255,0.95);box-shadow:0 0 0 4px rgba(56,189,248,0.24),0 0 14px rgba(37,99,235,0.55);display:grid;place-items:center;" title="Your Location">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true">
+        <circle cx="12" cy="7.5" r="4" />
+        <path d="M4.5 20.5c0-3.6 3.35-6 7.5-6s7.5 2.4 7.5 6v.5h-15v-.5z" />
+      </svg>
+    </div>`,
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
+    popupAnchor: [0, -18]
+  });
+}
+
 function createHospitalMarkerIcon(label) {
   return L.divIcon({
     className: 'custom-pin',
@@ -1365,7 +1380,7 @@ function App() {
                 setLocationLabel('Patient Pin (Custom)');
               }
             }}
-            icon=${createUserLocationIcon(isSimulatedPin)}
+            icon=${createPatientPersonIcon()}
           >
             <${Popup}>
               <strong>${isSimulatedPin ? 'Patient Pin (Drag to Move)' : 'Your Location'}</strong><br />
