@@ -1023,32 +1023,33 @@ function App() {
   };
 
   const assignNearestAmbulance = async (coords) => {
-    const isAvail = (a) => {
-      if (String(a.status || '').toLowerCase() !== 'available') return false;
-      const lat = Number(a.lat);
-      const lng = Number(a.lng);
-      return Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
-    };
-    const now = Date.now();
-    const fresh = ambulances.filter((a) => {
-      if (!isAvail(a)) return false;
-      const ms = a.updated_at ? new Date(a.updated_at).getTime() : NaN;
-      return Number.isFinite(ms) && now - ms <= 30000;
-    });
-    const pool = (fresh.length > 0 ? fresh : ambulances.filter(isAvail))
+    const pool = ambulances
+      .filter((a) => {
+        if (String(a.status || '').toLowerCase() !== 'available') return false;
+        const lat = Number(a.lat);
+        const lng = Number(a.lng);
+        return Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
+      })
       .slice()
       .sort((a, b) => haversineKm([Number(a.lat), Number(a.lng)], coords) - haversineKm([Number(b.lat), Number(b.lng)], coords));
     for (const candidate of pool) {
       try {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from(REALTIME_CONFIG.tables.drivers)
           .update({ status: 'busy', updated_at: new Date().toISOString() })
           .eq('id', candidate.id)
           .eq('status', 'available')
           .select()
           .single();
+        if (error) {
+          console.error('ASSIGN_ERROR:', error);
+          showToast(`Assign error: ${error.message}`);
+        }
         if (data) return data;
-      } catch {}
+      } catch (err) {
+        console.error('ASSIGN_ERROR:', err);
+        showToast('Assign failed — check connection');
+      }
     }
     return pool[0] || ambulances[0];
   };
@@ -1726,6 +1727,25 @@ function App() {
       ${activeView === 'Ambulance Driver' && html`
         <div className="driver-top-wash" aria-hidden="true"></div>
         <div className="driver-stack">
+          ${String(driverUnit?.status || '').toLowerCase() === 'busy' && html`
+            <div className="solid-card" style=${{ borderColor: '#EF4444', background: 'rgba(239, 68, 68, 0.14)', borderLeft: '4px solid #EF4444' }}>
+              <div className="hosp-top">
+                <span style=${{ color: '#FCA5A5', fontWeight: 800, fontSize: '13px', letterSpacing: '0.6px' }}>DISPATCHED — EN ROUTE</span>
+                <button
+                  type="button"
+                  className="reset-demo-btn hud-glass"
+                  style=${{ borderColor: '#22C55E', color: '#22C55E' }}
+                  onClick=${async () => {
+                    setAmbulances((prev) => prev.map((a) => (a.id === selectedDriverId ? { ...a, status: 'available' } : a)));
+                    await supabase.from(REALTIME_CONFIG.tables.drivers).update({ status: 'available', updated_at: new Date().toISOString() }).eq('id', selectedDriverId);
+                    showToast(`${selectedDriverId} marked AVAILABLE`);
+                  }}
+                >
+                  Mark Available / Complete Trip
+                </button>
+              </div>
+            </div>
+          `}
           <div>
             <div className="section-title">Driver console</div>
             <div className="section-sub" style=${{ marginBottom: 0 }}>Pune EMS • ${driverUnit?.id || 'ALS-01'}</div>
