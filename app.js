@@ -316,6 +316,17 @@ function createPinIcon(color, text, pulsing = false, ringClass = 'radar-ring') {
   });
 }
 
+function haversineKm(a, b) {
+  const toRad = (d) => (d * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(b[0] - a[0]);
+  const dLng = toRad(b[1] - a[1]);
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+}
+
 function distanceSq(a, b) {
   const dx = a[0] - b[0];
   const dy = a[1] - b[1];
@@ -1011,6 +1022,37 @@ function App() {
     setLocationLabel(next.label);
   };
 
+  const assignNearestAmbulance = async (coords) => {
+    const isAvail = (a) => {
+      if (String(a.status || '').toLowerCase() !== 'available') return false;
+      const lat = Number(a.lat);
+      const lng = Number(a.lng);
+      return Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
+    };
+    const now = Date.now();
+    const fresh = ambulances.filter((a) => {
+      if (!isAvail(a)) return false;
+      const ms = a.updated_at ? new Date(a.updated_at).getTime() : NaN;
+      return Number.isFinite(ms) && now - ms <= 30000;
+    });
+    const pool = (fresh.length > 0 ? fresh : ambulances.filter(isAvail))
+      .slice()
+      .sort((a, b) => haversineKm([Number(a.lat), Number(a.lng)], coords) - haversineKm([Number(b.lat), Number(b.lng)], coords));
+    for (const candidate of pool) {
+      try {
+        const { data } = await supabase
+          .from(REALTIME_CONFIG.tables.drivers)
+          .update({ status: 'busy', updated_at: new Date().toISOString() })
+          .eq('id', candidate.id)
+          .eq('status', 'available')
+          .select()
+          .single();
+        if (data) return data;
+      } catch {}
+    }
+    return pool[0] || ambulances[0];
+  };
+
   const triggerSOS = async () => {
     lastSosTriggerRef.current = Date.now();
     let currentCoords = patientCoords;
@@ -1034,9 +1076,7 @@ function App() {
       : available;
     const pool = typeMatched.length > 0 ? typeMatched : (available.length > 0 ? available : ambulances);
 
-    const nearest = pool.reduce((best, cur) =>
-      distanceSq([cur.lat, cur.lng], currentCoords) < distanceSq([best.lat, best.lng], currentCoords) ? cur : best
-    );
+    const nearest = await assignNearestAmbulance(currentCoords);
 
     const openHospPool = hospitals.filter((h) => (h[triageMeta.bedKey] || 0) > 0);
     const hospPool = openHospPool.length > 0 ? openHospPool : hospitals;
@@ -1578,7 +1618,7 @@ function App() {
                 <span className="status-pill red">CRITICAL</span>
               </div>
               <div className="display-eta" style=${{ fontSize: '22px' }}>
-                ${routeEtaMin} min • ${assignedHospital?.name || 'Nearest ER'}
+                ${routeEtaMin} min • ${assignedAmbulance ? `${haversineKm([Number(assignedAmbulance.lat), Number(assignedAmbulance.lng)], [activeEmergency.patient_lat, activeEmergency.patient_lng]).toFixed(2)} km • ` : ''}${assignedHospital?.name || 'Nearest ER'}
               </div>
               <div className="section-sub tabular-nums" style=${{ marginBottom: 0 }}>
                 Golden Hour: ${formatGoldenHour(goldenSec)} • ${activeEmergency.triage_type}
@@ -1787,6 +1827,18 @@ function App() {
               <button type="button" className="reset-demo-btn hud-glass" onClick=${() => setDemoDriverPreset(0.4, 'NEAR')}>NEAR (~0.4 km)</button>
               <button type="button" className="reset-demo-btn hud-glass" onClick=${() => setDemoDriverPreset(1.8, 'MID')}>MID (~1.8 km)</button>
               <button type="button" className="reset-demo-btn hud-glass" onClick=${() => setDemoDriverPreset(4.2, 'FAR')}>FAR (~4.2 km)</button>
+              <button
+                type="button"
+                className="reset-demo-btn hud-glass"
+                style=${{ borderColor: '#22C55E', color: '#22C55E' }}
+                onClick=${async () => {
+                  setAmbulances((prev) => prev.map((a) => (a.id === selectedDriverId ? { ...a, status: 'available' } : a)));
+                  await supabase.from(REALTIME_CONFIG.tables.drivers).update({ status: 'available', updated_at: new Date().toISOString() }).eq('id', selectedDriverId);
+                  showToast(`${selectedDriverId} marked AVAILABLE`);
+                }}
+              >
+                Complete Trip / Mark Available
+              </button>
             </div>
             <div className="driver-divider"></div>
             <div className="hosp-bottom" style=${{ fontSize: '12px', fontWeight: 600 }}>
