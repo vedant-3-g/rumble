@@ -781,6 +781,7 @@ function App() {
   const [holdProgress, setHoldProgress] = useState(0);
   const [isHolding, setIsHolding] = useState(false);
   const [isTriageOpen, setIsTriageOpen] = useState(false);
+  const [assignStatus, setAssignStatus] = useState('');
   const mapRef = useRef(null);
   const locateInFlightRef = useRef(false);
   const lastSosTriggerRef = useRef(0);
@@ -1043,11 +1044,17 @@ function App() {
           .single();
         if (error) {
           console.error('ASSIGN_ERROR:', error);
+          setAssignStatus(`Assign failed: ${error.message}`);
           showToast(`Assign error: ${error.message}`);
         }
-        if (data) return data;
+        if (data) {
+          const dName = (data.driver_name || data.name || '').trim() || data.unit_label || data.id;
+          setAssignStatus(`Assigned: ${dName} (${data.id})`);
+          return data;
+        }
       } catch (err) {
         console.error('ASSIGN_ERROR:', err);
+        setAssignStatus(`Assign failed: ${err?.message || 'connection error'}`);
         showToast('Assign failed — check connection');
       }
     }
@@ -1624,6 +1631,11 @@ function App() {
               <div className="section-sub tabular-nums" style=${{ marginBottom: 0 }}>
                 Golden Hour: ${formatGoldenHour(goldenSec)} • ${activeEmergency.triage_type}
               </div>
+              ${assignStatus && html`
+                <div className="section-sub" style=${{ marginBottom: 0, color: assignStatus.startsWith('Assigned:') ? '#22C55E' : '#FCA5A5', fontWeight: 700 }}>
+                  ${assignStatus}
+                </div>
+              `}
               <button
                 type="button"
                 className="btn-dark-solid sos-cancel-btn"
