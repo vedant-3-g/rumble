@@ -2599,4 +2599,5 @@ body:has(.mode-gate) [class*="gps-"] {
   position: relative;
   z-index: 60;
   pointer-events: auto;
+  margin-right: 18px;
 }
